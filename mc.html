@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice</title>
+<style>
+/* VOICE: calm, test-like; friendly results at the end
+   IDEA: practice copy of the ACCESS Listening / Reading screens: speaker pictures and a topic picture on the left, numbered answer boxes on the right
+   PICTURE: simple scene drawings, charts and book covers beside large answer boxes
+   COLOUR and TYPE: navy #0b2d5b, white panels, grey gutters, red highlight box, light-blue selected answer; Arial
+   LAYOUT: header, tool row, two-column panel (stacks on phones), results list at the end */
+:root{--navy:#0b2d5b;--gut:#aeb4c0;--soft:#eef0f3;--red:#a3262a;--sel:#9cc6ee}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--gut);color:#111;font:17px/1.45 Arial,Helvetica,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.app{max-width:1150px;margin:0 auto;background:#fff;min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:10px;padding:8px 14px;flex-wrap:wrap}
+header .who b{display:block;font-size:19px}header .who span{font-size:14px}
+header .mid{flex:1;text-align:center;font-weight:800;font-size:21px;color:var(--navy)}
+@media(max-width:640px){header .mid{display:none}header .who{flex:1}}
+.menu{font:700 15px Arial;color:var(--navy);text-decoration:none;border:2px solid var(--navy);border-radius:8px;padding:8px 12px;min-height:44px;display:inline-flex;align-items:center}
+.phelp{font:700 16px Arial;border:0;border-radius:24px;background:#f2b705;color:#111;padding:10px 14px;cursor:pointer;min-height:44px;display:inline-flex;gap:8px;align-items:center;box-shadow:0 2px 0 #b08400}
+.phelp span{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#111;color:#f2b705}
+.bar{background:var(--navy);color:#fff;font-size:14px;padding:4px 14px;display:flex;align-items:center;gap:10px}
+.prog{flex:0 0 180px;height:12px;background:#fff;border-radius:2px;overflow:hidden}.prog i{display:block;height:100%;width:0;background:#4fa3ff}
+.tools{display:flex;gap:8px;padding:8px 14px;border-bottom:1px solid #ccd}
+.nav{width:52px;height:46px;border:0;border-radius:6px;background:var(--soft);font-size:26px;cursor:pointer;color:#333}
+.nav:disabled{opacity:.35;cursor:default}.nav.on{background:var(--navy);color:#fff}
+main{flex:1;padding:12px 14px 18px;display:flex}
+.std{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;font:700 17px Arial;padding:10px 18px;border:2px solid var(--navy);background:#fff;color:var(--navy);border-radius:6px;cursor:pointer;min-height:46px}
+.std.fill{background:var(--navy);color:#fff}.std:disabled{opacity:.35;cursor:default}
+button:focus-visible,a:focus-visible{outline:3px solid #4fa3ff;outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="who"><b id="dom">Practice</b><span id="who">Practice Student</span></div>
+  <div class="mid" id="mid">Practice</div>
+  <a class="menu" href="./">← All practice</a>
+  <button class="phelp" id="gear"><span>?</span> Parent Help</button>
+</header>
+<div class="bar"><span id="barTitle">Practice</span><span style="flex:1"></span><span>Progress: <span id="pct">0</span>%</span><div class="prog"><i id="progI"></i></div></div>
+<div class="tools"><button class="nav" id="back" aria-label="Back">←</button><button class="nav" id="next" aria-label="Next" disabled>→</button></div>
+
+<style>
+.panel{flex:1;border:3px solid var(--navy);display:flex;flex-direction:column}
+.full{padding:16px 18px;flex:1;display:flex;flex-direction:column}
+.split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);flex:1}
+@media(max-width:760px){.split{grid-template-columns:1fr}}
+.left{padding:12px 14px;border-inline-end:3px solid #111}
+@media(max-width:760px){.left{border-inline-end:0;border-bottom:3px solid #111}}
+.right{padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.top{display:flex;align-items:center;gap:12px;justify-content:space-between;margin-bottom:8px}
+.top h2{margin:0;font-size:19px}
+.say{margin-bottom:8px;font-weight:700;font-size:18px}
+.say:not(:empty){border:3px solid var(--red);padding:6px 8px}
+.spk{display:flex;gap:8px;margin-bottom:8px}
+.spk svg{width:70px;height:70px;border:2px solid var(--navy);background:#f4f7fb}
+.spk .talk{outline:4px solid #f2b705;outline-offset:2px}
+.words{font-size:16px;margin:0 0 8px}
+.pic svg{width:100%;max-width:460px;height:auto;display:block;margin:0 auto;border:1px solid #ccd}
+.hl{outline:4px solid #f2b705;outline-offset:3px}
+.qrow{display:flex;gap:10px;align-items:flex-start}
+.qnum{flex:none;width:32px;height:32px;border:2px solid var(--navy);border-radius:6px;display:grid;place-items:center;font-weight:800;color:var(--navy)}
+.qtxt{font-size:16px;padding-top:4px}
+.ch{display:flex;align-items:center;gap:12px;width:100%;border:2px solid var(--navy);background:#fff;padding:8px 12px;cursor:pointer;text-align:start;font:16px Arial;min-height:64px}
+.ch .dot{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid #777;background:#fff}
+.ch[aria-checked=true]{background:var(--sel)}
+.ch[aria-checked=true] .dot{background:#333;box-shadow:inset 0 0 0 4px #fff}
+.ch:disabled{cursor:default}
+.ch svg{height:84px;width:auto;max-width:100%;flex:1}
+.ch.pk{justify-content:flex-start}
+table.dt{border-collapse:collapse;margin:6px auto;font-size:16px;min-width:240px}
+table.dt caption{font-weight:700;padding:4px}
+table.dt td,table.dt th{border:1px solid #333;padding:6px 12px;text-align:center}
+.cover{width:220px;margin:8px auto;background:#f2c94c;border:3px solid #111;border-radius:4px;padding:10px;text-align:center;box-shadow:6px 6px 0 #c9a227}
+.cover div{background:#fff;margin:6px 0;padding:4px;font-size:15px}
+.cover svg{width:100%;height:auto;background:#fff}
+.sign{margin:10px auto;max-width:260px;border:4px solid #1e7a3a;background:#fff;padding:12px;text-align:center;font-weight:800;font-size:20px;color:#1e7a3a}
+.letter{border:1px solid #999;background:#fffdf5;padding:12px 14px;font-size:15px;line-height:1.5}
+.passage{font-size:16px;line-height:1.55;background:#fafafa;border:1px solid #ccd;padding:10px 12px}
+</style>
+<main><div class="panel" id="panel"></div></main>
+</div>
+
+<style>
+.modal{position:fixed;inset:0;background:#0006;display:none;align-items:center;justify-content:center;padding:14px;z-index:9}
+.modal.show{display:flex}
+.box{background:#fff;border:2px solid #555;max-width:620px;width:100%;padding:20px;max-height:92vh;overflow:auto}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.chip{font:600 15px Arial;padding:7px 11px;border:2px solid var(--navy);border-radius:20px;background:#fff;color:var(--navy);cursor:pointer;min-height:38px}
+.chip.on{background:var(--navy);color:#fff}
+.langs{border:2px solid #f2b705;background:#fff8e0;border-radius:12px;padding:10px 12px;max-width:640px}
+.hbox{text-align:start}.hbox h3{text-align:center;margin:4px 0 8px}.hbox ol{padding-inline-start:22px}.hbox li{margin-bottom:6px}
+.tipbox{background:#fff8e0;border-inline-start:5px solid #f2b705;padding:10px 12px;margin:10px 0;border-radius:6px}
+.set label{display:flex;gap:10px;align-items:center;margin:8px 0}.set input[type=checkbox]{width:22px;height:22px}
+.set select{font:16px Arial;padding:6px}
+.res{list-style:none;padding:0;margin:10px 0;width:100%;max-width:640px;text-align:start}
+.res li{border:1px solid #ccd;border-radius:8px;padding:8px 12px;margin:6px 0;display:grid;grid-template-columns:30px 1fr;gap:8px}
+.res .mk{font-weight:800;font-size:20px}.res .ok{color:#1e7a3a}.res .no{color:#a36a00}
+.res small{color:#444}
+</style>
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="box" id="mbox"></div></div>
+
+<script>
+{
+const N='#0b2d5b';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- drawings ---------- */
+const kid=(x,y,shirt,hair,skin='#e9c29f',arm='down',sc=1)=>{
+  const arms=arm==='up'?`<path d="M-11 -60 l-14 -22 M11 -60 l14 -22"/>`:arm==='wave'?`<path d="M-11 -60 l-8 24 M11 -60 l18 -28"/>`:arm==='out'?`<path d="M-11 -60 l-18 8 M11 -60 l22 -6"/>`:`<path d="M-11 -60 l-8 24 M11 -60 l8 24"/>`;
+  return `<g transform="translate(${x} ${y}) scale(${sc})" stroke="#111" stroke-width="2.5" stroke-linecap="round"><path d="M-6 -30 v30 M6 -30 v30"/>${arms}<rect x="-11" y="-64" width="22" height="36" rx="6" fill="${shirt}"/><circle cx="0" cy="-78" r="13" fill="${skin}"/><path d="M-13 -80 q2 -14 13 -14 q11 0 13 14 q-6 -6 -13 -5 q-8 0 -13 5z" fill="${hair}"/></g>`};
+const sitter=(x,y,shirt,hair,skin,arm)=>`<g transform="translate(${x} ${y})"><ellipse cx="0" cy="0" rx="26" ry="8" fill="#555" opacity=".25"/>${kid(0,-2,shirt,hair,skin,arm).replace('<path d="M-6 -30 v30 M6 -30 v30"/>','<path d="M-20 -4 q20 -16 40 0" fill="#456"/>')}</g>`;
+const sun=(x,y,r=20)=>`<g stroke="#c99a00" stroke-width="3"><circle cx="${x}" cy="${y}" r="${r}" fill="#ffd84d"/>${[...Array(8)].map((_,i)=>{const a=i*Math.PI/4;return`<line x1="${x+Math.cos(a)*(r+5)}" y1="${y+Math.sin(a)*(r+5)}" x2="${x+Math.cos(a)*(r+13)}" y2="${y+Math.sin(a)*(r+13)}"/>`}).join('')}</g>`;
+const tree=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><rect x="-7" y="-60" width="14" height="60" fill="#8a5a33" stroke="#111" stroke-width="2"/><circle cx="0" cy="-80" r="34" fill="#5aa24a" stroke="#111" stroke-width="2"/></g>`;
+const T=(x,y,t,s=16,f='#111')=>`<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle" font-family="Arial" font-weight="700" fill="${f}">${t}</text>`;
+const SV=(vb,inner)=>`<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${inner}</svg>`;
+const I=s=>SV('0 0 200 110',s);
+const apple=(x,y,r=14)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#e5332a" stroke="#111" stroke-width="2"/><path d="M${x} ${y-r} q2 -8 8 -10" stroke="#5a3a1a" stroke-width="3" fill="none"/><ellipse cx="${x+6}" cy="${y-r-4}" rx="5" ry="3" fill="#3f9a3a"/>`;
+const ICON={
+ dog:I(`<g transform="translate(110 92)" stroke="#111" stroke-width="2.5"><path d="M30 -36 q16 -8 16 -26" fill="none"/><path d="M-24 -18 v18 M-12 -16 v16 M14 -16 v16 M26 -18 v18"/><ellipse cx="0" cy="-30" rx="34" ry="16" fill="#c8915a"/><circle cx="-36" cy="-48" r="15" fill="#c8915a"/><ellipse cx="-50" cy="-43" rx="9" ry="7" fill="#c8915a"/><circle cx="-57" cy="-45" r="2.5" fill="#111"/><path d="M-30 -60 q12 2 8 22 q-10 -6 -8 -22z" fill="#6b4425"/></g>`),
+ fish:I(`<g stroke="#111" stroke-width="2.5"><path d="M140 55 l30 -22 v44z" fill="#f28c28"/><ellipse cx="95" cy="55" rx="50" ry="26" fill="#f28c28"/><circle cx="66" cy="50" r="4" fill="#111"/><path d="M100 35 q10 20 0 40" fill="none"/></g>`),
+ bird:I(`<g stroke="#111" stroke-width="2.5"><ellipse cx="100" cy="62" rx="40" ry="24" fill="#3d7be5"/><circle cx="62" cy="44" r="16" fill="#3d7be5"/><path d="M48 44 l-14 4 l14 4z" fill="#f2b705"/><circle cx="60" cy="40" r="3" fill="#111"/><path d="M110 56 q20 -30 40 -10 q-20 4 -40 10z" fill="#2a5bb0"/><path d="M95 86 v14 M110 86 v14"/></g>`),
+ tree:I(`<rect width="200" height="110" fill="#d8eefb"/><rect y="88" width="200" height="22" fill="#8fcf6f"/>${tree(100,98,.95)}`),
+ bench:I(`<rect width="200" height="110" fill="#8fcf6f"/><g stroke="#111" stroke-width="3"><rect x="40" y="38" width="120" height="12" fill="#c8915a"/><rect x="40" y="56" width="120" height="12" fill="#c8915a"/><path d="M50 68 v28 M150 68 v28" stroke-width="5"/></g>`),
+ pond:I(`<rect width="200" height="110" fill="#8fcf6f"/><path d="M30 60 q20 -30 70 -24 q70 4 70 30 q-20 30 -80 24 q-70 -4 -60 -30z" fill="#7fc4ee" stroke="#4a8fc0" stroke-width="3"/>`),
+ box:I(`<g stroke="#111" stroke-width="2.5"><path d="M50 40 h100 v56 h-100z" fill="#d8b07a"/><path d="M50 40 l20 -18 h100 l-20 18 M150 40 l20 -18 v56 l-20 18" fill="#c89a62"/><path d="M95 30 l40 -30" stroke="#f2b705" stroke-width="6"/></g>`),
+ bag:I(`<g stroke="#111" stroke-width="2.5"><rect x="62" y="30" width="76" height="70" rx="14" fill="#e5533d"/><path d="M80 30 q20 -30 40 0" fill="none" stroke-width="5"/><rect x="78" y="62" width="44" height="26" rx="4" fill="#c84230"/></g>`),
+ desk:I(`<g stroke="#111" stroke-width="2.5"><rect x="30" y="40" width="140" height="12" fill="#c8915a"/><path d="M42 52 v48 M158 52 v48" stroke-width="5"/><rect x="60" y="22" width="40" height="18" fill="#fff"/></g>`),
+ hat:I(`<g stroke="#111" stroke-width="2.5"><path d="M60 80 q0 -50 40 -50 q40 0 40 50z" fill="#3d7be5"/><rect x="52" y="76" width="96" height="14" rx="6" fill="#2a5bb0"/><circle cx="100" cy="26" r="9" fill="#fff"/></g>`),
+ coat:I(`<g stroke="#111" stroke-width="2.5"><path d="M70 18 l30 10 l30 -10 l26 22 l-12 14 l-10 -8 v56 h-68 v-56 l-10 8 l-12 -14z" fill="#7d4ad1"/><path d="M100 28 v74" /><circle cx="108" cy="50" r="3" fill="#111"/><circle cx="108" cy="70" r="3" fill="#111"/></g>`),
+ shoes:I(`<g stroke="#111" stroke-width="2.5"><path d="M30 80 v-22 h26 q8 14 40 16 v10z" fill="#e5533d"/><path d="M104 80 v-22 h26 q8 14 40 16 v10z" fill="#e5533d"/><path d="M30 84 h66 M104 84 h66" stroke-width="5"/></g>`),
+ day:I(`<rect width="200" height="110" fill="#a9d8fb"/>${sun(100,52,24)}<rect y="94" width="200" height="16" fill="#8fcf6f"/>`),
+ night:I(`<rect width="200" height="110" fill="#1d2550"/><path d="M110 30 a26 26 0 1 0 20 44 a22 22 0 1 1 -20 -44z" fill="#f6e27a"/>${[[30,20],[60,50],[160,30],[170,80],[40,85]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="#fff"/>`).join('')}`),
+ rain:I(`<rect width="200" height="110" fill="#c5ccd6"/><path d="M50 50 q-10 -30 30 -30 q10 -16 40 -4 q34 -4 30 24 q10 20 -20 20 h-70 q-24 0 -10 -10z" fill="#8a94a3" stroke="#111" stroke-width="2"/>${[60,85,110,135].map(x=>`<path d="M${x} 76 l-6 18" stroke="#3d7be5" stroke-width="4" stroke-linecap="round"/>`).join('')}`),
+ snow:I(`<rect width="200" height="110" fill="#e6eef6"/><path d="M50 50 q-10 -30 30 -30 q10 -16 40 -4 q34 -4 30 24 q10 20 -20 20 h-70 q-24 0 -10 -10z" fill="#b8c2cf" stroke="#111" stroke-width="2"/>${[[60,84],[90,96],[120,82],[145,96]].map(([x,y])=>`<g stroke="#3d7be5" stroke-width="2.5"><path d="M${x-6} ${y} h12 M${x} ${y-6} v12 M${x-4} ${y-4} l8 8 M${x+4} ${y-4} l-8 8"/></g>`).join('')}`),
+ a2:I(`${apple(80,58,18)}${apple(125,58,18)}`),
+ a3:I(`${apple(55,58,18)}${apple(100,58,18)}${apple(145,58,18)}`),
+ a4:I(`${apple(40,58,16)}${apple(80,58,16)}${apple(120,58,16)}${apple(160,58,16)}`),
+ slide:I(`<rect width="200" height="110" fill="#e6d4a8"/><g stroke="#111" stroke-width="4" fill="none"><path d="M60 104 v-80 h22 v80 M82 24 q60 10 90 80"/><path d="M60 40 h22 M60 60 h22 M60 80 h22" stroke-width="3"/></g><path d="M86 30 q56 12 82 74" stroke="#3d7be5" stroke-width="9" fill="none"/>`),
+ swing:I(`<rect width="200" height="110" fill="#e6d4a8"/><g stroke="#111" stroke-width="4" fill="none"><path d="M40 104 l30 -90 l30 90 M100 104 l30 -90 l30 90 M70 14 h60"/></g><path d="M90 14 v62 M110 14 v62" stroke="#555" stroke-width="2"/><rect x="84" y="74" width="32" height="8" fill="#e5533d" stroke="#111" stroke-width="2"/>`),
+ ball:I(`<circle cx="100" cy="56" r="40" fill="#e5533d" stroke="#111" stroke-width="3"/><path d="M62 46 q38 20 76 0 M64 70 q36 16 72 0" stroke="#fff" stroke-width="5" fill="none"/>`),
+ wash:I(`<g stroke="#111" stroke-width="2.5"><rect x="40" y="62" width="120" height="16" fill="#ddd"/><path d="M50 78 q50 30 100 0" fill="#eee"/><path d="M100 30 v-14 h24" fill="none" stroke-width="5"/></g><path d="M100 34 v24" stroke="#3d7be5" stroke-width="4" stroke-dasharray="4 4"/><g fill="#e9c29f" stroke="#111" stroke-width="2"><ellipse cx="88" cy="56" rx="12" ry="8"/><ellipse cx="112" cy="56" rx="12" ry="8"/></g><circle cx="130" cy="44" r="5" fill="#fff" stroke="#7fb2e5"/><circle cx="70" cy="40" r="4" fill="#fff" stroke="#7fb2e5"/>`),
+ lunch:I(`<g stroke="#111" stroke-width="2.5"><rect x="30" y="30" width="140" height="66" rx="8" fill="#9aa7b8"/><circle cx="70" cy="62" r="20" fill="#fff"/><path d="M56 60 h28 v8 h-28z" fill="#e7b76a"/><rect x="104" y="42" width="24" height="40" rx="4" fill="#fff"/>${apple(150,60,11)}</g>`),
+ book:I(`<g stroke="#111" stroke-width="2.5"><path d="M30 30 q35 -12 70 4 v64 q-35 -16 -70 -4z M170 30 q-35 -12 -70 4 v64 q35 -16 70 -4z" fill="#fff"/><path d="M42 46 h46 M42 58 h46 M112 46 h46 M112 58 h46" stroke="#8aa0c0"/></g>`),
+ firefighter:I(`${kid(100,104,'#d9442b','#1c1c1c','#c98e62','down',.95)}<path d="M80 22 q20 -22 40 0 v6 h-40z" fill="#e5332a" stroke="#111" stroke-width="2"/><rect x="74" y="26" width="52" height="6" rx="3" fill="#e5332a" stroke="#111" stroke-width="2"/>`),
+ librarian:I(`${kid(80,104,'#7d4ad1','#3b2416','#e9c29f','out',.95)}<g stroke="#111" stroke-width="2"><rect x="112" y="40" width="16" height="50" fill="#3d7be5"/><rect x="128" y="34" width="16" height="56" fill="#f2b705"/><rect x="144" y="44" width="16" height="46" fill="#2f9e6a"/></g>`),
+ baker:I(`${kid(80,104,'#fff','#3b2416','#8d5a3b','out',.95)}<path d="M66 22 q-10 -16 6 -18 q8 -12 16 0 q16 -2 6 18z" fill="#fff" stroke="#111" stroke-width="2"/><path d="M112 70 q30 -26 60 0 z" fill="#d9a05a" stroke="#111" stroke-width="2"/><path d="M110 70 h64" stroke="#111" stroke-width="3"/>`),
+ apple:I(apple(100,60,34)),
+ banana:I(`<path d="M50 40 q30 70 110 30 q-10 -4 -14 -10 q-60 30 -88 -26z" fill="#f2d33a" stroke="#111" stroke-width="2.5"/><path d="M50 40 l-6 -8" stroke="#5a3a1a" stroke-width="5"/>`),
+ orange:I(`<circle cx="100" cy="58" r="38" fill="#f28c28" stroke="#111" stroke-width="2.5"/><path d="M100 20 q6 -8 14 -8" stroke="#3f9a3a" stroke-width="4" fill="none"/>${[[86,46],[112,60],[96,74],[118,40]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2" fill="#c96a10"/>`).join('')}`),
+ leaves:I(`<g stroke="#111" stroke-width="2"><path d="M100 104 v-60" stroke="#2d6e2a" stroke-width="4"/>${[[70,40,-30],[130,40,30],[78,72,-25],[124,72,25],[100,24,0]].map(([x,y,r])=>`<ellipse cx="${x}" cy="${y}" rx="26" ry="11" fill="#3f9a3a" transform="rotate(${r} ${x} ${y})"/>`).join('')}</g><rect x="20" y="6" width="160" height="98" fill="none" stroke="#f2b705" stroke-width="0"/>`),
+ roots:I(`<rect y="0" width="200" height="40" fill="#e6f2fb"/><rect y="40" width="200" height="70" fill="#8a6a4a"/><path d="M100 0 v40" stroke="#2d6e2a" stroke-width="4"/><g stroke="#e7d3a8" stroke-width="3" fill="none"><path d="M100 40 v50 M100 52 q-30 10 -40 34 M100 52 q30 10 40 34 M100 66 q-14 10 -20 30 M100 66 q14 10 20 30"/></g>`),
+ flower:I(`<path d="M100 104 v-50" stroke="#2d6e2a" stroke-width="4"/>${[0,1,2,3,4,5].map(i=>{const a=i*Math.PI/3;return`<circle cx="${100+Math.cos(a)*18}" cy="${40+Math.sin(a)*18}" r="13" fill="#e86aa6" stroke="#111" stroke-width="2"/>`}).join('')}<circle cx="100" cy="40" r="11" fill="#f2d33a" stroke="#111" stroke-width="2"/>`)
+};
+const W='viewBox="0 0 480 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"';
+const room=`<rect width="480" height="300" fill="#f6f1e2"/><rect y="200" width="480" height="100" fill="#9aa9b8"/>`;
+const PIC={
+ rug:`<svg ${W}>${room}<ellipse cx="240" cy="236" rx="210" ry="52" fill="#1d78c1"/>${sitter(120,246,'#a33a2e','#1c1c1c','#d9a77e','down')}${sitter(240,226,'#e5e5e5','#5a3a22','#f1d2b6','down')}${sitter(360,246,'#f2a93b','#1c1c1c','#8d5a3b','down')}</svg>`,
+ girlWave:`<svg ${W}><rect width="480" height="300" fill="#c9ccd1"/><ellipse cx="240" cy="300" rx="260" ry="70" fill="#1d78c1"/>${kid(240,282,'#a33a2e','#1c1c1c','#d9a77e','wave',2.2)}</svg>`,
+ park:`<svg ${W}><rect width="480" height="300" fill="#cfe8fb"/><path d="M0 150 q240 -50 480 0 v150 h-480z" fill="#8fcf6f"/>${tree(110,230,1.4)}<g stroke="#111" stroke-width="3"><rect x="170" y="200" width="100" height="10" fill="#c8915a"/><rect x="170" y="214" width="100" height="10" fill="#c8915a"/><path d="M180 224 v24 M260 224 v24" stroke-width="5"/></g><path d="M300 222 q30 -24 90 -18 q70 8 60 30 q-30 24 -100 16 q-60 -8 -50 -28z" fill="#7fc4ee" stroke="#4a8fc0" stroke-width="3"/></svg>`,
+ classroom:`<svg ${W}>${room}<rect x="150" y="30" width="200" height="110" fill="#2e5a3e" stroke="#6b4425" stroke-width="8"/>${T(250,95,'Our Class',20,'#fff')}${kid(90,250,'#2f9e6a','#3b2416','#e9c29f','out',1.3)}${[0,1,2].map(i=>`<rect x="${180+i*95}" y="228" width="70" height="10" fill="#c8915a" stroke="#111" stroke-width="2"/>`).join('')}${kid(215,226,'#e5533d','#1c1c1c','#8d5a3b','down',.8)}${kid(310,226,'#ffd84d','#5a3a22','#f1d2b6','down',.8)}${kid(405,226,'#3d7be5','#1c1c1c','#c98e62','down',.8)}</svg>`,
+ cold:`<svg ${W}><rect width="480" height="300" fill="#dfe9f3"/><rect y="230" width="480" height="70" fill="#fff"/>${[[60,40],[130,90],[380,60],[420,140],[300,30],[200,150]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5" fill="#fff" stroke="#9ab"/>`).join('')}${kid(240,270,'#3d7be5','#3b2416','#e9c29f','down',1.8)}<path d="M200 150 l-12 6 M280 150 l12 6" stroke="#7fb2e5" stroke-width="3"/></svg>`,
+ sky:`<svg ${W}><rect width="480" height="300" fill="#a9d8fb"/>${sun(380,70,34)}<rect y="220" width="480" height="80" fill="#8fcf6f"/>${tree(100,240,1.2)}${kid(250,280,'#ffd84d','#1c1c1c','#8d5a3b','up',1.2)}</svg>`,
+ table:`<svg ${W}>${room}<rect x="80" y="180" width="320" height="16" fill="#c8915a" stroke="#111" stroke-width="2"/><path d="M100 196 v90 M380 196 v90" stroke="#111" stroke-width="6"/>${apple(200,160,22)}${apple(250,160,22)}${apple(300,160,22)}${kid(420,280,'#2f9e6a','#3b2416','#e9c29f','out',1.1)}</svg>`,
+ playground:`<svg ${W}><rect width="480" height="300" fill="#cfe8fb"/><rect y="190" width="480" height="110" fill="#e6d4a8"/>${sun(420,50)}<g stroke="#111" stroke-width="4" fill="none"><path d="M60 280 v-150 h34 v150 M94 130 q90 20 140 150"/></g><path d="M98 138 q86 22 130 142" stroke="#3d7be5" stroke-width="10" fill="none"/><g stroke="#111" stroke-width="4" fill="none"><path d="M300 280 l40 -150 l40 150 M340 130 h80 l40 150"/></g><path d="M370 130 v90 M392 130 v90" stroke="#555" stroke-width="2"/><rect x="362" y="218" width="38" height="8" fill="#e5533d" stroke="#111" stroke-width="2"/>${kid(250,290,'#e5533d','#1c1c1c','#8d5a3b','up')}${kid(200,290,'#7d4ad1','#3b2416','#f1d2b6','out')}</svg>`,
+ lunchroom:`<svg ${W}>${room}<rect x="60" y="190" width="360" height="14" fill="#c8915a" stroke="#111" stroke-width="2"/>${kid(160,190,'#2f9e6a','#5a3a22','#f1d2b6','out',1.2)}${kid(320,190,'#e5533d','#1c1c1c','#8d5a3b','out',1.2)}<rect x="200" y="166" width="80" height="24" rx="4" fill="#9aa7b8" stroke="#111" stroke-width="2"/><path d="M226 172 h28 v10 h-28z" fill="#e7b76a"/></svg>`,
+ garden:`<svg ${W}><rect width="480" height="300" fill="#cfe8fb"/><rect y="180" width="480" height="120" fill="#8a6a4a"/>${sun(400,60)}${[80,160,240,320,400].map(x=>`<path d="M${x} 200 v-30" stroke="#2d6e2a" stroke-width="4"/><ellipse cx="${x-10}" cy="176" rx="12" ry="5" fill="#3f9a3a"/><ellipse cx="${x+10}" cy="172" rx="12" ry="5" fill="#3f9a3a"/>`).join('')}${kid(120,290,'#ffd84d','#1c1c1c','#c98e62','out')}${kid(360,290,'#3d7be5','#3b2416','#e9c29f','down')}</svg>`,
+ town:`<svg ${W}><rect width="480" height="300" fill="#cfe8fb"/><rect y="240" width="480" height="60" fill="#9aa"/><g stroke="#111" stroke-width="2.5"><rect x="30" y="120" width="130" height="120" fill="#d9c7a6"/><path d="M20 120 l75 -40 l75 40z" fill="#b08a5a"/>${T(95,150,'LIBRARY',15)}<rect x="80" y="190" width="30" height="50" fill="#6b4425"/><rect x="180" y="140" width="110" height="100" fill="#8fcf6f"/>${T(235,170,'PARK',15)}<rect x="310" y="110" width="140" height="130" fill="#e5533d"/>${T(380,140,'FIRE STATION',14,'#fff')}<rect x="330" y="170" width="100" height="70" fill="#ddd"/></g></svg>`,
+ caterpillar:`<svg ${W}><rect width="480" height="300" fill="#eef6e6"/>${[0,1,2,3].map(i=>`<rect x="${10+i*118}" y="40" width="108" height="200" rx="8" fill="#fff" stroke="#111" stroke-width="2"/>`).join('')}<ellipse cx="64" cy="150" rx="12" ry="9" fill="#f2f2d0" stroke="#111" stroke-width="2"/><ellipse cx="64" cy="170" rx="34" ry="8" fill="#3f9a3a"/>${[0,1,2,3,4].map(i=>`<circle cx="${160+i*14}" cy="160" r="9" fill="#7dc142" stroke="#111" stroke-width="1.5"/>`).join('')}<ellipse cx="183" cy="180" rx="40" ry="8" fill="#3f9a3a"/><path d="M300 90 v20" stroke="#6b4425" stroke-width="3"/><ellipse cx="300" cy="140" rx="16" ry="32" fill="#a3b86b" stroke="#111" stroke-width="2"/><g stroke="#111" stroke-width="2"><path d="M418 150 q-40 -50 -30 -10 q-10 30 30 10z M418 150 q40 -50 30 -10 q10 30 -30 10z" fill="#f28c28"/></g><path d="M418 130 v40" stroke="#111" stroke-width="3"/>${T(64,270,'1',20)}${T(182,270,'2',20)}${T(300,270,'3',20)}${T(418,270,'4',20)}</svg>`,
+ fruitClass:`<svg ${W}>${room}<rect x="230" y="30" width="200" height="120" fill="#fff" stroke="#111" stroke-width="4"/>${T(330,52,'Students’ favorite fruit',13)}${[['Apple',5],['Banana',6],['Orange',3]].map(([f,n],i)=>`<text x="270" y="${82+i*26}" font-size="14" font-family="Arial">${f}</text><text x="390" y="${82+i*26}" font-size="14" font-family="Arial" font-weight="700">${n}</text>`).join('')}${kid(190,240,'#3d7be5','#1c1c1c','#c98e62','out',1.3)}<rect x="40" y="170" width="100" height="12" fill="#c8915a" stroke="#111" stroke-width="2"/>${kid(80,170,'#a33a2e','#3b2416','#e9c29f','down',.9)}${kid(300,296,'#7d4ad1','#3b2416','#e9c29f','down',.8)}${kid(400,296,'#2f9e6a','#1c1c1c','#8d5a3b','down',.8)}</svg>`,
+ plant:`<svg ${W}><rect width="480" height="300" fill="#e6f2fb"/>${sun(80,60,30)}<g stroke="#ffd84d" stroke-width="3" stroke-dasharray="6 6"><path d="M110 80 l120 60 M110 70 l150 40"/></g><rect y="220" width="480" height="80" fill="#8a6a4a"/><path d="M300 220 v-110" stroke="#2d6e2a" stroke-width="6"/>${[[270,140,-30],[330,140,30],[275,180,-25],[325,180,25],[300,110,0]].map(([x,y,r])=>`<ellipse cx="${x}" cy="${y}" rx="34" ry="13" fill="#3f9a3a" stroke="#111" stroke-width="2" transform="rotate(${r} ${x} ${y})"/>`).join('')}<g stroke="#e7d3a8" stroke-width="3" fill="none"><path d="M300 220 v50 M300 234 q-30 10 -40 34 M300 234 q30 10 40 34"/></g></svg>`,
+ georgia:`<svg ${W}><rect width="480" height="300" fill="#e6f2fb"/><path d="M130 20 L290 20 L300 40 L350 90 L400 170 L410 230 L400 280 L170 270 L150 240 L140 120 Z" fill="#cfe6b6" stroke="#111" stroke-width="3"/>${[[180,50],[215,45],[250,52]].map(([x,y])=>`<path d="M${x-16} ${y+20} l16 -26 l16 26z" fill="#8a8a8a" stroke="#111" stroke-width="1.5"/>`).join('')}${T(215,92,'mountains',14)}<path d="M405 200 q8 6 0 12 q-8 6 0 12 q8 6 0 12" stroke="#3d7be5" stroke-width="4" fill="none"/>${T(350,215,'beaches',14)}<circle cx="230" cy="160" r="10" fill="#f6a36b" stroke="#111" stroke-width="1.5"/><ellipse cx="270" cy="170" rx="10" ry="6" fill="#d9b27a" stroke="#111" stroke-width="1.5"/>${T(250,195,'farms',14)}${T(60,150,'Georgia',18)}<path d="M440 60 v40 M430 70 l10 -10 l10 10" stroke="#111" stroke-width="2" fill="none"/>${T(440,52,'N',14)}</svg>`,
+ sciFair:`<svg ${W}>${room}<g stroke="#111" stroke-width="2.5"><rect x="150" y="70" width="180" height="120" fill="#fff"/><path d="M150 70 l-60 20 v100 l60 -0 M330 70 l60 20 v100 l-60 0" fill="#f2f2f2"/></g>${T(240,98,'MY PROJECT',16)}<rect x="190" y="120" width="40" height="50" fill="#9cc6ee" stroke="#111"/><rect x="250" y="140" width="40" height="30" fill="#f2b705" stroke="#111"/><rect x="80" y="190" width="320" height="14" fill="#c8915a" stroke="#111" stroke-width="2"/>${kid(420,290,'#e5533d','#1c1c1c','#8d5a3b','out',1.1)}${kid(60,290,'#3d7be5','#3b2416','#e9c29f','down',1.1)}</svg>`,
+ puddle:`<svg ${W}><rect width="480" height="300" fill="#a9d8fb"/>${sun(380,70,34)}<rect y="200" width="480" height="100" fill="#9a9a9a"/><ellipse cx="200" cy="240" rx="110" ry="22" fill="#7fc4ee" stroke="#4a8fc0" stroke-width="3"/><g stroke="#fff" stroke-width="3" fill="none"><path d="M160 210 q-10 -20 0 -40 q10 -20 0 -40 M200 210 q-10 -20 0 -40 q10 -20 0 -40 M240 210 q-10 -20 0 -40 q10 -20 0 -40"/></g></svg>`,
+ umbrella:`<svg ${W}><rect width="480" height="300" fill="#efe7da"/><rect y="240" width="480" height="60" fill="#c9a77d"/>${kid(240,280,'#2f9e6a','#3b2416','#e9c29f','out',1.6)}<path d="M300 120 q50 -50 100 0z" fill="#3d7be5" stroke="#111" stroke-width="2"/><path d="M350 120 v70 q0 10 -10 10" stroke="#111" stroke-width="3" fill="none"/><path d="M110 250 v-30 h22 q6 10 26 12 v18z" fill="#f2b705" stroke="#111" stroke-width="2"/></svg>`,
+ kidsReading:`<svg ${W}>${room}<ellipse cx="240" cy="200" rx="130" ry="30" fill="#b9bec5" stroke="#111" stroke-width="2"/><path d="M240 230 v50 M200 285 h80" stroke="#888" stroke-width="6"/>${kid(110,250,'#cbd98a','#1c1c1c','#8d5a3b','out',1.2)}${kid(240,190,'#2b6b8a','#1c1c1c','#c98e62','out',1.1)}${kid(370,250,'#f2e27a','#a0612a','#f1d2b6','out',1.2)}<rect x="132" y="150" width="26" height="30" fill="#3d3dc0" stroke="#111" stroke-width="1.5"/><rect x="250" y="96" width="26" height="30" fill="#f2b705" stroke="#111" stroke-width="1.5"/><rect x="322" y="150" width="26" height="30" fill="#c03dc0" stroke="#111" stroke-width="1.5"/></svg>`,
+ ballDog:`<svg ${W}><rect width="480" height="300" fill="#cfe8fb"/><rect y="200" width="480" height="100" fill="#8fcf6f"/>${kid(150,280,'#7d4ad1','#1c1c1c','#c98e62','out',1.4)}<circle cx="240" cy="262" r="20" fill="#e5332a" stroke="#111" stroke-width="2"/><g transform="translate(360 280) scale(1.3)" stroke="#111" stroke-width="2.5"><path d="M30 -36 q16 -8 16 -26" fill="none"/><path d="M-24 -18 v18 M-12 -16 v16 M14 -16 v16 M26 -18 v18"/><ellipse cx="0" cy="-30" rx="34" ry="16" fill="#c8915a"/><circle cx="-36" cy="-48" r="15" fill="#c8915a"/><circle cx="-40" cy="-52" r="2.5" fill="#111"/></g></svg>`,
+ seed:`<svg ${W}><rect width="480" height="300" fill="#e6f2fb"/>${sun(400,60)}<rect y="210" width="480" height="90" fill="#8a6a4a"/>${kid(140,290,'#2f9e6a','#1c1c1c','#e9c29f','out',1.3)}<path d="M190 180 l40 -12 v30z" fill="#7fb2e5" stroke="#111" stroke-width="2"/><path d="M236 186 q10 10 20 22" stroke="#3d7be5" stroke-width="3" stroke-dasharray="4 4" fill="none"/><path d="M300 210 v-40" stroke="#2d6e2a" stroke-width="4"/><ellipse cx="288" cy="176" rx="14" ry="6" fill="#3f9a3a"/><ellipse cx="312" cy="170" rx="14" ry="6" fill="#3f9a3a"/></svg>`,
+ cat:`<svg ${W}>${room}<rect x="120" y="140" width="240" height="16" fill="#c8915a" stroke="#111" stroke-width="2"/><path d="M140 156 v110 M340 156 v110" stroke="#111" stroke-width="7"/><g transform="translate(240 262) scale(1.3)" stroke="#111" stroke-width="2.5"><path d="M14 -6 q24 -4 20 -30" fill="none"/><ellipse cx="0" cy="-22" rx="16" ry="22" fill="#f28c28"/><path d="M-12 -60 l2 -16 l9 10z M12 -60 l-2 -16 l-9 10z" fill="#f28c28"/><circle cx="0" cy="-52" r="14" fill="#f28c28"/><circle cx="-5" cy="-54" r="2" fill="#111"/><circle cx="5" cy="-54" r="2" fill="#111"/></g>${apple(240,126,12)}</svg>`,
+ bat:`<svg ${W}><rect width="480" height="300" fill="#2b2b3a"/><path d="M0 0 h480 v40 q-60 30 -120 0 q-60 30 -120 0 q-60 30 -120 0 q-60 30 -120 0z" fill="#4a4a5a"/>${[[120,70],[240,64],[360,72]].map(([x,y])=>`<g transform="translate(${x} ${y})"><path d="M0 -10 v-14" stroke="#888" stroke-width="2"/><path d="M0 0 q-30 -20 -50 6 q14 -2 20 8 q14 -8 30 6 q16 -14 30 -6 q6 -10 20 -8 q-20 -26 -50 -6z" fill="#111" stroke="#666" stroke-width="1.5" transform="rotate(180)"/></g>`).join('')}<circle cx="400" cy="230" r="26" fill="#f6e27a"/>${T(240,270,'Most bats sleep upside down in caves.',15,'#fff')}</svg>`,
+ volcano:`<svg ${W}>${room}<rect x="150" y="40" width="180" height="120" fill="#fff" stroke="#111" stroke-width="3"/><path d="M180 150 l60 -80 l60 80z" fill="#8a6a4a" stroke="#111" stroke-width="2"/><path d="M230 72 q10 -20 20 0 q10 -30 -10 -24 q-20 -6 -10 24z" fill="#e5332a"/>${T(240,182,'Volcanoes',16)}${kid(90,290,'#cbd98a','#1c1c1c','#8d5a3b','out',1.2)}${kid(390,290,'#f2e27a','#a0612a','#f1d2b6','out',1.2)}</svg>`
+};
+const FACE=(skin,hair,shirt,long,glasses)=>`<svg viewBox="0 0 70 70" aria-hidden="true"><path d="M8 70 q27 -30 54 0z" fill="${shirt}"/><circle cx="35" cy="30" r="15" fill="${skin}" stroke="#111" stroke-width="1.5"/>${long?`<path d="M18 30 q0 -22 17 -22 q17 0 17 22 v18 h-6 v-20 q-11 -6 -22 0 v20 h-6z" fill="${hair}"/>`:`<path d="M20 28 q2 -18 15 -18 q13 0 15 18 q-7 -7 -15 -6 q-9 0 -15 6z" fill="${hair}"/>`}<circle cx="29" cy="31" r="2"/><circle cx="41" cy="31" r="2"/><path d="M30 38 q5 4 10 0" stroke="#111" stroke-width="1.5" fill="none"/>${glasses?'<g fill="none" stroke="#111" stroke-width="1.5"><circle cx="29" cy="31" r="5"/><circle cx="41" cy="31" r="5"/><path d="M34 31 h2"/></g>':''}</svg>`;
+const SPK={
+ girl:{face:FACE('#d9a77e','#1c1c1c','#a33a2e',1),pitch:1.5,voice:'g'},
+ boy:{face:FACE('#f1d2b6','#5a3a22','#e5e5e5',0),pitch:1.35,voice:'s'},
+ woman:{face:FACE('#e9c29f','#3b2416','#7d4ad1',1),pitch:1.1,voice:'g'},
+ man:{face:FACE('#c98e62','#1c1c1c','#2a7ab0',0,1),pitch:.9,voice:'s'},
+ teacher:{face:FACE('#f1d2b6','#7a5230','#2f9e6a',1,1),pitch:1.05,voice:'g'}
+};
+
+/* ---------- practice sets (edit freely) ----------
+   Lesson screens copy the real practice. Test questions come after "Now you will start the test".
+   a = index of the right answer. Listening: audio lines play first, then the question. */
+const YL={ /* young listening lesson: Grade 1 and Grades 2-3 */
+ big:{pic:'rug'},
+ q1:{spk:['girl'],pic:'girlWave',choices:[{i:'dog',t:'dog'},{i:'fish',t:'fish'},{i:'bird',t:'bird'}],a:1,
+   audio:[{w:'girl',s:"I have a pet. It lives in the water, and it can swim. What is my pet?"}],
+   pre:"This is a practice question.",demo:[0,1],demoSay:'Now, the answer “fish” is selected.'},
+ q2:{spk:['girl','boy'],pic:'park',choices:[{i:'tree',t:'tree'},{i:'bench',t:'bench'},{i:'pond',t:'pond'}],a:1,
+   audio:[{w:'boy',s:"I am tired. Let's rest for a minute."},{w:'girl',s:"Okay! We can sit on the bench next to the pond."},{w:'n',s:"Where will they sit?"}]}
+};
+const SETS={
+ L1:{dom:'Listening',grade:'Grade 1',lesson:YL,test:[
+  {spk:['teacher'],pic:'classroom',choices:[{i:'box',t:'box'},{i:'bag',t:'bag'},{i:'desk',t:'desk'}],a:0,audio:[{w:'teacher',s:"Class, please put your pencils in the box."},{w:'n',s:"Where do the pencils go?"}]},
+  {spk:['boy'],pic:'cold',choices:[{i:'hat',t:'hat'},{i:'coat',t:'coat'},{i:'shoes',t:'shoes'}],a:1,audio:[{w:'boy',s:"Brr! I am cold. I will put on my coat."},{w:'n',s:"What will the boy put on?"}]},
+  {spk:['teacher'],pic:'sky',choices:[{i:'day',t:'day'},{i:'night',t:'night'},{i:'rain',t:'rain'}],a:0,audio:[{w:'teacher',s:"Look outside. The sun is up, and the sky is blue. It is daytime."},{w:'n',s:"Which picture shows the sky right now?"}]},
+  {spk:['girl'],pic:'table',choices:[{i:'a2',t:'2 apples'},{i:'a3',t:'3 apples'},{i:'a4',t:'4 apples'}],a:1,audio:[{w:'girl',s:"I have two apples. My friend gives me one more apple."},{w:'n',s:"How many apples does she have now?"}]},
+  {spk:['girl','boy'],pic:'playground',choices:[{i:'slide',t:'slide'},{i:'swing',t:'swing'},{i:'ball',t:'ball'}],a:0,audio:[{w:'girl',s:"What do you want to do at recess?"},{w:'boy',s:"I want to go down the slide!"},{w:'n',s:"What will the boy do at recess?"}]},
+  {spk:['girl'],pic:'lunchroom',choices:[{i:'wash',t:'wash hands'},{i:'lunch',t:'eat lunch'},{i:'book',t:'read a book'}],a:0,audio:[{w:'girl',s:"First, I wash my hands. Then, I eat my lunch."},{w:'n',s:"What does the girl do first?"}]}]},
+ L23:{dom:'Listening',grade:'Grades 2–3',lesson:YL,test:[
+  {spk:['teacher'],pic:'garden',choices:[{t:'water, soil, and sunlight'},{t:'rocks and sand'},{t:'only water'}],a:0,audio:[{w:'teacher',s:"Today we will plant seeds in our class garden. Seeds need water, soil, and sunlight to grow."},{w:'n',s:"What do seeds need to grow?"}]},
+  {spk:['boy','girl'],pic:'rainy',choices:[{t:'Because it is raining'},{t:'Because it is dark'},{t:'Because they are hungry'}],a:0,audio:[{w:'boy',s:"Look, it is raining hard. Can we still play soccer outside?"},{w:'girl',s:"No, let's play a board game inside until the rain stops."},{w:'n',s:"Why will they play inside?"}]},
+  {spk:['teacher'],pic:'town',choices:[{i:'firefighter',t:'firefighter'},{i:'librarian',t:'librarian'},{i:'baker',t:'baker'}],a:0,audio:[{w:'teacher',s:"Our town has a library, a park, and a fire station. Firefighters work at the fire station. They help keep people safe."},{w:'n',s:"Who helps keep people safe?"}]},
+  {spk:['girl'],pic:'classroom',choices:[{t:'6 stickers'},{t:'14 stickers'},{t:'4 stickers'}],a:0,audio:[{w:'girl',s:"I had ten stickers. I gave four stickers to my sister."},{w:'n',s:"How many stickers does the girl have now?"}]},
+  {spk:['teacher'],pic:'caterpillar',choices:[{t:'It makes a chrysalis.'},{t:'It hatches from an egg.'},{t:'It becomes a butterfly.'}],a:0,audio:[{w:'teacher',s:"First, a tiny caterpillar hatches from an egg. Next, it eats lots of leaves and grows bigger. Then, it makes a chrysalis. Finally, it comes out as a butterfly."},{w:'n',s:"What does the caterpillar do right after it eats lots of leaves?"}]},
+  {spk:['girl','boy'],pic:'lunchroom',choices:[{t:'He shares his sandwich.'},{t:'He goes home.'},{t:'He buys a new lunch.'}],a:0,audio:[{w:'girl',s:"Oh no, I left my lunch at home!"},{w:'boy',s:"Don't worry. You can have half of my sandwich."},{w:'n',s:"How does the boy help?"}]}]},
+ L45:{dom:'Listening',grade:'Grades 4–5',lesson:{
+   big:{pic:'fruitClass'},
+   q1:{spk:['man'],table:{cap:'Students’ favorite fruit',rows:[['Apple',5],['Banana',6],['Orange',3]]},choices:[{i:'apple',t:'apple'},{i:'banana',t:'banana'},{i:'orange',t:'orange'}],a:1,
+     audio:[{w:'man',s:"Our class made a chart of our favorite fruit. Six students chose bananas, so bananas got the most votes."},{w:'n',s:"Which fruit did the most students choose?"}],
+     pre:"",demo:[0,1],demoSay:'Now, the answer “banana” is selected.'},
+   q2:{spk:['woman','man'],pic:'fruitClass',choices:[{t:'For breakfast'},{t:'For lunch'},{t:'For a snack'}],a:2,
+     audio:[{w:'woman',s:"When do you like to eat fruit?"},{w:'man',s:"I usually eat an apple after school, as a snack."},{w:'n',s:"When does the man eat fruit?"}]}},
+  test:[
+  {spk:['woman'],table:{cap:'Students’ favorite fruit',rows:[['Apple',5],['Banana',6],['Orange',3]]},choices:[{t:'3 more students'},{t:'9 more students'},{t:'1 more student'}],a:0,audio:[{w:'woman',s:"Look at the chart again. Six students chose banana, and three students chose orange."},{w:'n',s:"How many more students chose banana than orange?"}]},
+  {spk:['teacher'],pic:'plant',choices:[{i:'leaves',t:'leaves'},{i:'roots',t:'roots'},{i:'flower',t:'flower'}],a:0,audio:[{w:'teacher',s:"Plants make their own food. They use sunlight, water, and air. The leaves catch the sunlight, and the roots take in water from the soil. This process is called photosynthesis."},{w:'n',s:"Which part of the plant catches the sunlight?"}]},
+  {spk:['man'],pic:'georgia',choices:[{t:'In the southeast, along the coast'},{t:'In the north, near the mountains'},{t:'In the middle of the state'}],a:0,audio:[{w:'man',s:"Georgia has many kinds of land. There are mountains in the north. There are farms in the middle of the state that grow peanuts and peaches. And in the southeast, there are beaches along the Atlantic coast."},{w:'n',s:"Where are the beaches in Georgia?"}]},
+  {spk:['woman','boy'],pic:'sciFair',choices:[{t:'Make his poster'},{t:'Do his experiment'},{t:'Sign up for the fair'}],a:0,audio:[{w:'woman',s:"The science fair is on Friday. Have you finished your project?"},{w:'boy',s:"Almost. My experiment is done, but I still need to make my poster."},{w:'n',s:"What does the boy still need to do?"}]},
+  {spk:['teacher'],pic:'puddle',choices:[{t:'The sun heated the water.'},{t:'A dog drank the water.'},{t:'The water froze into ice.'}],a:0,audio:[{w:'teacher',s:"This morning there was a big puddle on the playground. By the afternoon, it was gone. The sun heated the water, and the water turned into water vapor. This is called evaporation."},{w:'n',s:"Why did the puddle disappear?"}]},
+  {spk:['man'],pic:'umbrella',choices:[{i:'rain',t:'rainy'},{i:'day',t:'sunny'},{i:'snow',t:'snowy'}],a:0,audio:[{w:'man',s:"Before I left home this morning, I packed my umbrella and put on my rain boots."},{w:'n',s:"What does the man think the weather will be like?"}]}]},
+ R13:{dom:'Reading',grade:'Grades 1–3',reading:1,lesson:{
+   big:{pic:'kidsReading',words:'The students in this class are reading.'},
+   q1:{words:'The students are reading about the ocean.',pic:'kidsReading',q:'What are they reading about?',choices:[{t:'Space'},{t:'The ocean'},{t:'A farm'}],a:1,demo:[0,1],demoSay:'Now, the answer “the ocean” is selected.'},
+   q2:{words:'The title of Ava’s book is “Turtles of the Sea.”',cover:{title:'Turtles of the Sea',by:'By Kim Lee',art:'Art by Omar Diaz'},q:'What is the title of Ava’s book?',choices:[{t:'Turtles of the Sea'},{t:'Kim Lee'},{t:'Omar Diaz'}],a:0}},
+  test:[
+  {words:'Mia has a red ball. She kicks the ball to her dog.',pic:'ballDog',q:'What color is Mia’s ball?',choices:[{t:'red'},{t:'blue'},{t:'green'}],a:0},
+  {sign:'LIBRARY<br>Please be quiet.',words:'This sign is on the library door.',q:'What should you do in the library?',choices:[{t:'Be quiet'},{t:'Run'},{t:'Sing loudly'}],a:0},
+  {words:'Sam planted a seed in the garden. He gave it water every day. After two weeks, a small green plant grew.',pic:'seed',q:'What did Sam do every day?',choices:[{t:'He gave the seed water.'},{t:'He picked flowers.'},{t:'He ate lunch outside.'}],a:0},
+  {table:{cap:'Class Schedule',rows:[['9:00','Reading'],['10:00','Math'],['11:00','Recess'],['12:00','Lunch']]},words:'Look at the class schedule.',q:'What comes right after Math?',choices:[{t:'Recess'},{t:'Reading'},{t:'Lunch'}],a:0},
+  {words:'First, Lily put on her shoes. Next, she got her backpack. Last, she walked to the bus stop.',pic:'bus',q:'What did Lily do last?',choices:[{t:'She walked to the bus stop.'},{t:'She put on her shoes.'},{t:'She got her backpack.'}],a:0},
+  {words:'The cat is under the table. An apple is on the table.',pic:'cat',q:'Where is the cat?',choices:[{t:'under the table'},{t:'on the table'},{t:'in a box'}],a:0}]},
+ R45:{dom:'Reading',grade:'Grades 4–5',reading:1,lesson:{
+   big:{pic:'kidsReading',words:'The students in this class are reading.'},
+   q1:{words:'The students are reading about volcanoes.',pic:'volcano',q:'What are they reading about?',choices:[{t:'Oceans'},{t:'Volcanoes'},{t:'Planets'}],a:1,pre:'This is a practice question.',demo:[0,1],demoSay:'Now, the answer “volcanoes” is selected.'},
+   q2:{words:'The title of Ava’s book is “Journey to the Rainforest.”',cover:{title:'Journey to the Rainforest',by:'By Maria Lopez',art:'Photos by Ken Adams'},q:'What is the title of Ava’s book?',choices:[{t:'Journey to the Rainforest'},{t:'Maria Lopez'},{t:'Ken Adams'},{t:'Journey to the Desert'}],a:0,four:1}},
+  test:[
+  {passage:'Bats are mammals that can fly. During the day, most bats sleep upside down in dark caves. At night, they fly out to hunt for insects. Bats make high sounds and listen for the echoes. The echoes help them find food in the dark.',pic:'bat',q:'When do most bats hunt for food?',choices:[{t:'At night'},{t:'In the morning'},{t:'During the day'},{t:'At lunchtime'}],a:0},
+  {passage:'Bats are mammals that can fly. During the day, most bats sleep upside down in dark caves. At night, they fly out to hunt for insects. Bats make high sounds and listen for the echoes. The echoes help them find food in the dark.',q:'How do bats find food in the dark?',choices:[{t:'They listen for echoes.'},{t:'They follow the moon.'},{t:'They smell flowers.'},{t:'They sleep in caves.'}],a:0},
+  {table:{cap:'Recycling at Our School (pounds)',rows:[['Paper',40],['Plastic',25],['Cans',15]]},words:'Students collected items to recycle for one month.',q:'Which item did students recycle the most?',choices:[{t:'Paper'},{t:'Plastic'},{t:'Cans'}],a:0},
+  {table:{cap:'Recycling at Our School (pounds)',rows:[['Paper',40],['Plastic',25],['Cans',15]]},words:'Students collected items to recycle for one month.',q:'How many pounds of plastic and cans did they collect in all?',choices:[{t:'40 pounds'},{t:'10 pounds'},{t:'25 pounds'},{t:'55 pounds'}],a:0},
+  {letter:'Dear Principal Brown,<br><br>I think our school should have a longer recess. First, playing outside helps students stay healthy. Second, after recess, students are calmer and can focus better in class. Please think about my idea.<br><br>Sincerely,<br>Daniel',q:'What is Daniel’s opinion?',choices:[{t:'The school should have a longer recess.'},{t:'Students should play inside.'},{t:'Class time should be longer.'},{t:'Recess is not healthy.'}],a:0},
+  {letter:'Dear Principal Brown,<br><br>I think our school should have a longer recess. First, playing outside helps students stay healthy. Second, after recess, students are calmer and can focus better in class. Please think about my idea.<br><br>Sincerely,<br>Daniel',q:'Which reason does Daniel give?',choices:[{t:'Students focus better after recess.'},{t:'The playground is new.'},{t:'Lunch is too short.'},{t:'Teachers like recess.'}],a:0}]}
+};
+PIC.rainy=`<svg ${W}><rect width="480" height="300" fill="#c5ccd6"/><rect y="210" width="480" height="90" fill="#7aa35f"/><path d="M110 90 q-20 -50 50 -50 q20 -30 70 -6 q60 -6 54 40 q16 34 -36 34 h-120 q-40 0 -18 -18z" fill="#8a94a3" stroke="#111" stroke-width="2"/>${[...Array(14)].map((_,i)=>`<path d="M${60+i*28} ${140+(i%3)*14} l-8 22" stroke="#3d7be5" stroke-width="4" stroke-linecap="round"/>`).join('')}<circle cx="380" cy="256" r="18" fill="#fff" stroke="#111" stroke-width="2"/></svg>`;
+
+/* ---------- which set ---------- */
+const key=(new URLSearchParams(location.search).get('t')||'L1').toUpperCase();
+const SET=SETS[key]||SETS.L1,R=!!SET.reading,D=SET.dom;
+document.title=D+' Practice · '+SET.grade;$('dom').textContent=D;$('mid').textContent=D+' Practice · '+SET.grade;$('barTitle').textContent=D+' Practice';
+
+/* ---------- Parent Help text ---------- */
+const LANGS=[
+ ['en','English'],['es','Español'],['vi','Tiếng Việt'],['ja','日本語'],['ko','한국어'],['pt','Português'],['zh','中文'],['gu','ગુજરાતી'],['ur','اردو']];
+const TX={
+en:{title:"Parent Help",intro:"This is practice for the WIDA ACCESS English speaking test. Your child listens to a question and records an answer. There is no grade. Practice helps your child feel ready.",steps:["Use a computer or tablet with Chrome. Use headphones with a microphone if you have them.","When the browser asks to use the microphone, choose Allow.","Let your child press the buttons. Help only if they are stuck.","Your child should speak in English, in full sentences, and say as much as they can.","On the real test, your child can record only once. Practice pressing Record only when ready."],here:"On this screen",
+ tip:{name:"Type your child's name, then press the blue arrow (Next) at the top.",mic:"Press Record. Have your child count out loud (1, 2, 3…) until three stars light up. Then press Play Recording to check.",listen:"Listen together. When the arrow at the top turns blue, press it.",leo:"Leo is a sample student. Listen to his answer so your child knows how much to say.",rec:"Your child presses Record, answers out loud, then presses Stop. Please don't say the answer for them. Before they press Record, you can ask: “What else can you say?”",done:"All done! Press the button below to hear your child's answers."},
+ opts:"Options",retry:"Let my child try again",help:"Show sentence starters",skip:"Let me skip ahead",speed:"Voice speed",sp:["Slow","Medium","Normal"],listen:"Listen to my child's answers",close:"Close",pick:"Parents: choose your language for help"},
+es:{title:"Ayuda para padres",intro:"Esta es una práctica para la prueba oral de inglés WIDA ACCESS. Su hijo escucha una pregunta y graba una respuesta. No hay calificación. Practicar ayuda a su hijo a sentirse preparado.",steps:["Use una computadora o tableta con Chrome. Si tiene audífonos con micrófono, úselos.","Cuando el navegador pida usar el micrófono, elija Allow (Permitir).","Deje que su hijo presione los botones. Ayude solo si se queda atascado.","Su hijo debe hablar en inglés, con oraciones completas, y decir todo lo que pueda.","En la prueba real, su hijo solo puede grabar una vez. Practiquen presionar Record solo cuando esté listo."],here:"En esta pantalla",
+ tip:{name:"Escriba el nombre de su hijo y luego presione la flecha azul (Next) arriba.",mic:"Presione Record. Pida a su hijo que cuente en voz alta (1, 2, 3…) hasta que se enciendan tres estrellas. Luego presione Play Recording para escuchar.",listen:"Escuchen juntos. Cuando la flecha de arriba se ponga azul, presiónenla.",leo:"Leo es un estudiante de ejemplo. Escuchen su respuesta para que su hijo sepa cuánto decir.",rec:"Su hijo presiona Record, responde en voz alta y luego presiona Stop. Por favor, no le diga la respuesta. Antes de grabar, puede preguntarle: “What else can you say?” (¿Qué más puedes decir?)",done:"¡Terminado! Presione el botón de abajo para escuchar las respuestas de su hijo."},
+ opts:"Opciones",retry:"Dejar que mi hijo lo intente otra vez",help:"Mostrar inicios de oración",skip:"Permitirme saltar adelante",speed:"Velocidad de la voz",sp:["Lenta","Media","Normal"],listen:"Escuchar las respuestas de mi hijo",close:"Cerrar"},
+vi:{title:"Hướng dẫn cho phụ huynh",intro:"Đây là bài luyện tập cho phần thi Nói tiếng Anh WIDA ACCESS. Con nghe câu hỏi và ghi âm câu trả lời. Bài này không chấm điểm. Luyện tập giúp con tự tin hơn.",steps:["Dùng máy tính hoặc máy tính bảng có Chrome. Nếu có tai nghe có micro, hãy dùng.","Khi trình duyệt hỏi quyền dùng micro, hãy chọn Allow (Cho phép).","Hãy để con tự bấm các nút. Chỉ giúp khi con bị kẹt.","Con nên nói bằng tiếng Anh, nói thành câu đầy đủ và nói càng nhiều càng tốt.","Trong bài thi thật, con chỉ được ghi âm một lần. Hãy tập chỉ bấm Record khi con đã sẵn sàng."],here:"Trên màn hình này",
+ tip:{name:"Nhập tên của con, rồi bấm mũi tên màu xanh (Next) ở phía trên.",mic:"Bấm Record. Cho con đếm to (1, 2, 3…) cho đến khi ba ngôi sao sáng lên. Sau đó bấm Play Recording để nghe lại.",listen:"Cùng nghe với con. Khi mũi tên ở phía trên chuyển sang màu xanh, hãy bấm vào.",leo:"Leo là học sinh mẫu. Hãy nghe câu trả lời của Leo để con biết nên nói dài bao nhiêu.",rec:"Con bấm Record, trả lời thành tiếng, rồi bấm Stop. Xin đừng nói câu trả lời thay con. Trước khi con bấm Record, bạn có thể hỏi: “What else can you say?” (Con còn nói được gì nữa?)",done:"Xong rồi! Bấm nút bên dưới để nghe các câu trả lời của con."},
+ opts:"Tùy chọn",retry:"Cho con làm lại",help:"Hiện câu mẫu gợi ý",skip:"Cho phép tôi bỏ qua",speed:"Tốc độ giọng đọc",sp:["Chậm","Vừa","Bình thường"],listen:"Nghe câu trả lời của con",close:"Đóng"},
+ja:{title:"保護者の方へ",intro:"これは英語のスピーキングテスト「WIDA ACCESS」の練習です。お子さんが質問を聞いて、答えを録音します。点数はつきません。練習すると、本番で落ち着いて取り組めます。",steps:["Chrome が入ったパソコンかタブレットを使ってください。マイク付きヘッドホンがあれば使ってください。","ブラウザがマイクの使用を求めたら、「Allow（許可）」を選んでください。","ボタンはお子さんに押させてください。困っているときだけ手伝ってください。","英語で、文の形で、できるだけたくさん話すように声をかけてください。","本番では録音は一回だけです。準備ができてから Record を押す練習をしましょう。"],here:"この画面では",
+ tip:{name:"お子さんの名前を入力して、上の青い矢印（Next）を押してください。",mic:"Record を押し、星が3つ光るまでお子さんに声に出して数を数えてもらいます（1, 2, 3…）。そのあと Play Recording で確認してください。",listen:"一緒に聞きましょう。上の矢印が青くなったら押してください。",leo:"Leo はお手本の生徒です。どのくらい話せばよいか分かるように、Leo の答えを聞きましょう。",rec:"お子さんが Record を押して声に出して答え、終わったら Stop を押します。答えは教えないでください。Record を押す前に「What else can you say?（ほかに何が言える？）」と聞くのはよいです。",done:"おしまいです！下のボタンを押すと、お子さんの答えを聞けます。"},
+ opts:"設定",retry:"もう一度やり直せるようにする",help:"文の書き出し（ヒント）を表示する",skip:"先に進めるようにする",speed:"声の速さ",sp:["ゆっくり","ふつう","標準"],listen:"子どもの答えを聞く",close:"閉じる"},
+ko:{title:"학부모 도움말",intro:"WIDA ACCESS 영어 말하기 시험 연습입니다. 아이가 질문을 듣고 대답을 녹음합니다. 점수는 없습니다. 연습하면 아이가 시험을 더 자신 있게 볼 수 있습니다.",steps:["크롬(Chrome)이 있는 컴퓨터나 태블릿을 사용하세요. 마이크가 달린 헤드폰이 있으면 사용하세요.","브라우저가 마이크 사용을 물으면 Allow(허용)를 누르세요.","버튼은 아이가 직접 누르게 해 주세요. 막힐 때만 도와주세요.","영어로, 완전한 문장으로, 최대한 많이 말하게 해 주세요.","실제 시험에서는 한 번만 녹음할 수 있습니다. 준비가 되었을 때만 Record를 누르는 연습을 하세요."],here:"이 화면에서는",
+ tip:{name:"아이 이름을 입력하고 위쪽의 파란 화살표(Next)를 누르세요.",mic:"Record를 누르세요. 별 세 개가 켜질 때까지 아이가 소리 내어 숫자를 세게 하세요(1, 2, 3…). 그다음 Play Recording을 눌러 확인하세요.",listen:"함께 들어 주세요. 위쪽 화살표가 파란색으로 바뀌면 누르세요.",leo:"Leo는 예시 학생입니다. 얼마나 말해야 하는지 알 수 있도록 Leo의 대답을 들어 보세요.",rec:"아이가 Record를 누르고 소리 내어 대답한 뒤 Stop을 누릅니다. 답을 대신 말해 주지 마세요. Record를 누르기 전에 “What else can you say?”(또 무슨 말을 할 수 있니?)라고 물어볼 수는 있습니다.",done:"끝났습니다! 아래 버튼을 누르면 아이의 대답을 들을 수 있습니다."},
+ opts:"설정",retry:"다시 해 볼 수 있게 하기",help:"문장 시작 도움말 보이기",skip:"건너뛸 수 있게 하기",speed:"목소리 속도",sp:["느리게","보통","기본"],listen:"아이의 대답 듣기",close:"닫기"},
+pt:{title:"Ajuda para os pais",intro:"Este é um treino para a prova oral de inglês WIDA ACCESS. Seu filho ouve uma pergunta e grava uma resposta. Não vale nota. Treinar ajuda seu filho a se sentir preparado.",steps:["Use um computador ou tablet com o Chrome. Se tiver fones de ouvido com microfone, use-os.","Quando o navegador pedir para usar o microfone, escolha Allow (Permitir).","Deixe seu filho apertar os botões. Ajude só se ele ficar travado.","Seu filho deve falar em inglês, com frases completas, e dizer o máximo que puder.","Na prova de verdade, seu filho só pode gravar uma vez. Treinem apertar Record só quando ele estiver pronto."],here:"Nesta tela",
+ tip:{name:"Digite o nome do seu filho e depois aperte a seta azul (Next) lá em cima.",mic:"Aperte Record. Peça para seu filho contar em voz alta (1, 2, 3…) até as três estrelas acenderem. Depois aperte Play Recording para conferir.",listen:"Escutem juntos. Quando a seta lá em cima ficar azul, apertem.",leo:"Leo é um aluno de exemplo. Escutem a resposta dele para seu filho saber quanto falar.",rec:"Seu filho aperta Record, responde em voz alta e depois aperta Stop. Por favor, não dê a resposta. Antes de ele apertar Record, você pode perguntar: “What else can you say?” (O que mais você pode dizer?)",done:"Terminou! Aperte o botão abaixo para ouvir as respostas do seu filho."},
+ opts:"Opções",retry:"Deixar meu filho tentar de novo",help:"Mostrar começos de frase",skip:"Deixar eu pular para a frente",speed:"Velocidade da voz",sp:["Lenta","Média","Normal"],listen:"Ouvir as respostas do meu filho",close:"Fechar"},
+zh:{title:"家长帮助",intro:"这是 WIDA ACCESS 英语口语考试的练习。孩子听问题，然后录下自己的回答。不打分。多练习能让孩子更有信心。",steps:["请用装有 Chrome 浏览器的电脑或平板。如果有带麦克风的耳机，请戴上。","浏览器询问是否使用麦克风时，请选择 Allow（允许）。","请让孩子自己按按钮。孩子卡住时再帮忙。","请让孩子用英语、用完整的句子回答，尽量多说。","正式考试时只能录一次。请练习准备好以后再按 Record。"],here:"这个页面",
+ tip:{name:"输入孩子的名字，然后按上方的蓝色箭头（Next）。",mic:"按 Record，让孩子大声数数（1、2、3……），直到三颗星都亮起来。然后按 Play Recording 听一听。",listen:"和孩子一起听。上方的箭头变成蓝色后，再按它。",leo:"Leo 是示范学生。听听他的回答，孩子就知道该说多少。",rec:"孩子按 Record，大声回答，然后按 Stop。请不要替孩子说答案。孩子按 Record 之前，您可以问：“What else can you say?”（你还能说什么？）",done:"完成了！按下面的按钮可以听孩子的回答。"},
+ opts:"设置",retry:"让孩子可以重试",help:"显示句子开头提示",skip:"允许我跳过",speed:"语速",sp:["慢","中","正常"],listen:"听孩子的回答",close:"关闭"},
+gu:{title:"માતા-પિતા માટે મદદ",intro:"આ WIDA ACCESS અંગ્રેજી બોલવાની કસોટીની પ્રેક્ટિસ છે. તમારું બાળક પ્રશ્ન સાંભળે છે અને જવાબ રેકોર્ડ કરે છે. કોઈ ગુણ નથી. પ્રેક્ટિસથી બાળક તૈયાર અનુભવે છે.",steps:["Chrome વાળું કમ્પ્યુટર અથવા ટેબ્લેટ વાપરો. માઇક્રોફોનવાળા હેડફોન હોય તો વાપરો.","બ્રાઉઝર માઇક્રોફોન વાપરવાની પરવાનગી માગે ત્યારે Allow પસંદ કરો.","બટન તમારા બાળકને જાતે દબાવવા દો. અટકે ત્યારે જ મદદ કરો.","બાળકે અંગ્રેજીમાં, પૂરા વાક્યોમાં, શક્ય એટલું વધુ બોલવું જોઈએ.","સાચી કસોટીમાં બાળક ફક્ત એક જ વાર રેકોર્ડ કરી શકે છે. તૈયાર હોય ત્યારે જ Record દબાવવાની પ્રેક્ટિસ કરો."],here:"આ સ્ક્રીન પર",
+ tip:{name:"તમારા બાળકનું નામ લખો, પછી ઉપરનું વાદળી તીર (Next) દબાવો.",mic:"Record દબાવો. ત્રણ તારા ચમકે ત્યાં સુધી બાળકને મોટેથી ગણવા કહો (1, 2, 3…). પછી Play Recording દબાવીને સાંભળો.",listen:"સાથે સાંભળો. ઉપરનું તીર વાદળી થાય ત્યારે તેને દબાવો.",leo:"Leo એક નમૂનાનો વિદ્યાર્થી છે. કેટલું બોલવું તે સમજવા માટે તેનો જવાબ સાંભળો.",rec:"બાળક Record દબાવે, મોટેથી જવાબ આપે, પછી Stop દબાવે. કૃપા કરીને જવાબ તમે ન કહો. Record દબાવતાં પહેલાં તમે પૂછી શકો: “What else can you say?” (તું બીજું શું કહી શકે?)",done:"પૂરું થયું! બાળકના જવાબ સાંભળવા નીચેનું બટન દબાવો."},
+ opts:"વિકલ્પો",retry:"બાળકને ફરી પ્રયત્ન કરવા દો",help:"વાક્યની શરૂઆત બતાવો",skip:"મને આગળ જવા દો",speed:"અવાજની ઝડપ",sp:["ધીમી","મધ્યમ","સામાન્ય"],listen:"મારા બાળકના જવાબ સાંભળો",close:"બંધ કરો"},
+ur:{title:"والدین کے لیے مدد",intro:"یہ WIDA ACCESS انگریزی بولنے کے امتحان کی مشق ہے۔ آپ کا بچہ سوال سنتا ہے اور اپنا جواب ریکارڈ کرتا ہے۔ اس کے نمبر نہیں ملتے۔ مشق سے بچہ تیار محسوس کرتا ہے۔",steps:["Chrome والا کمپیوٹر یا ٹیبلٹ استعمال کریں۔ اگر مائیکروفون والے ہیڈفون ہوں تو استعمال کریں۔","جب براؤزر مائیکروفون استعمال کرنے کی اجازت مانگے تو Allow چنیں۔","بٹن بچے کو خود دبانے دیں۔ صرف اس وقت مدد کریں جب وہ اٹک جائے۔","بچہ انگریزی میں، پورے جملوں میں، جتنا ہو سکے زیادہ بولے۔","اصل امتحان میں بچہ صرف ایک بار ریکارڈ کر سکتا ہے۔ تیار ہونے پر ہی Record دبانے کی مشق کریں۔"],here:"اس اسکرین پر",
+ tip:{name:"اپنے بچے کا نام لکھیں، پھر اوپر نیلا تیر (Next) دبائیں۔",mic:"Record دبائیں۔ بچے سے کہیں کہ اونچی آواز میں گنتی کرے (1, 2, 3…) جب تک تین ستارے روشن نہ ہو جائیں۔ پھر Play Recording دبا کر سنیں۔",listen:"مل کر سنیں۔ جب اوپر والا تیر نیلا ہو جائے تو اسے دبائیں۔",leo:"Leo ایک نمونے کا طالب علم ہے۔ اس کا جواب سنیں تاکہ بچے کو پتا چلے کہ کتنا بولنا ہے۔",rec:"بچہ Record دبائے، اونچی آواز میں جواب دے، پھر Stop دبائے۔ براہِ کرم جواب خود نہ بتائیں۔ Record دبانے سے پہلے آپ پوچھ سکتے ہیں: “What else can you say?” (تم اور کیا کہہ سکتے ہو؟)",done:"مکمل ہو گیا! بچے کے جواب سننے کے لیے نیچے والا بٹن دبائیں۔"},
+ opts:"اختیارات",retry:"بچے کو دوبارہ کوشش کرنے دیں",help:"جملوں کی شروعات دکھائیں",skip:"مجھے آگے جانے دیں",speed:"آواز کی رفتار",sp:["آہستہ","درمیانی","عام"],listen:"اپنے بچے کے جواب سنیں",close:"بند کریں"}
+};
+
+PIC.bus=`<svg ${W}><rect width="480" height="300" fill="#cfe8fb"/><rect y="230" width="480" height="70" fill="#8a8a8a"/><path d="M0 262 h480" stroke="#fff" stroke-width="4" stroke-dasharray="20 16"/><g stroke="#111" stroke-width="2.5"><rect x="220" y="110" width="230" height="110" rx="12" fill="#f2c230"/>${[0,1,2,3].map(i=>`<rect x="${236+i*52}" y="124" width="40" height="34" fill="#cfe8fb"/>`).join('')}<circle cx="270" cy="222" r="20" fill="#333"/><circle cx="410" cy="222" r="20" fill="#333"/></g>${T(335,192,'SCHOOL BUS',16)}${kid(130,270,'#e5533d','#1c1c1c','#c98e62','down',1.4)}<rect x="146" y="166" width="22" height="34" rx="5" fill="#3d7be5" stroke="#111" stroke-width="2"/></svg>`;
+const MX={
+en:{introL:"This is practice for the WIDA ACCESS Listening test. Your child listens to short talks in English and chooses an answer. At the end, the page shows which answers were right. Nothing is saved or sent anywhere.",introR:"This is practice for the WIDA ACCESS Reading test. Your child reads short texts in English and chooses an answer. At the end, the page shows which answers were right. Nothing is saved or sent anywhere.",steps:["Use a computer or tablet with Chrome. Headphones help for Listening.","Let your child press the buttons and choose the answers on their own.","For Listening, your child can press Play to hear the speaker again.","At the end, look at the answers together. Talk about the ones that were hard."],tipQL:"Your child listens to the speaker, then chooses one answer box. Press Play to hear it again.",tipQR:"Your child reads the words and looks at the picture, then chooses one answer. The real Reading test has no sound, so these questions are silent too.",tipDone:"All done! Look at the answers together. You can press “Try again” to practice once more."},
+es:{introL:"Esta es una práctica para la prueba de Listening (escuchar) de WIDA ACCESS. Su hijo escucha conversaciones cortas en inglés y elige una respuesta. Al final, la página muestra qué respuestas estaban correctas. No se guarda ni se envía nada.",introR:"Esta es una práctica para la prueba de Reading (lectura) de WIDA ACCESS. Su hijo lee textos cortos en inglés y elige una respuesta. Al final, la página muestra qué respuestas estaban correctas. No se guarda ni se envía nada.",steps:["Use una computadora o tableta con Chrome. Los audífonos ayudan en Listening.","Deje que su hijo presione los botones y elija las respuestas solo.","En Listening, su hijo puede presionar Play para escuchar otra vez.","Al final, revisen las respuestas juntos. Hablen de las que fueron difíciles."],tipQL:"Su hijo escucha a la persona que habla y luego elige una respuesta. Presione Play para escuchar otra vez.",tipQR:"Su hijo lee las palabras, mira la imagen y elige una respuesta. La prueba real de Reading no tiene sonido, así que estas preguntas tampoco.",tipDone:"¡Terminado! Revisen las respuestas juntos. Pueden presionar “Try again” para practicar otra vez."},
+vi:{introL:"Đây là bài luyện tập cho phần thi Nghe (Listening) WIDA ACCESS. Con nghe các đoạn nói ngắn bằng tiếng Anh rồi chọn câu trả lời. Cuối bài, trang sẽ cho biết câu nào đúng. Không có gì được lưu hay gửi đi.",introR:"Đây là bài luyện tập cho phần thi Đọc (Reading) WIDA ACCESS. Con đọc các đoạn văn ngắn bằng tiếng Anh rồi chọn câu trả lời. Cuối bài, trang sẽ cho biết câu nào đúng. Không có gì được lưu hay gửi đi.",steps:["Dùng máy tính hoặc máy tính bảng có Chrome. Tai nghe sẽ giúp ích cho phần Nghe.","Hãy để con tự bấm nút và tự chọn câu trả lời.","Ở phần Nghe, con có thể bấm Play để nghe lại.","Cuối bài, cùng xem lại các câu trả lời. Nói chuyện về những câu khó."],tipQL:"Con nghe người nói rồi chọn một ô trả lời. Bấm Play để nghe lại.",tipQR:"Con đọc chữ, nhìn hình rồi chọn một câu trả lời. Bài thi Đọc thật không có âm thanh, nên các câu hỏi này cũng không có.",tipDone:"Xong rồi! Cùng xem lại các câu trả lời. Bạn có thể bấm “Try again” để luyện lại."},
+ja:{introL:"これは WIDA ACCESS リスニング（Listening）テストの練習です。お子さんは英語の短い話を聞いて、答えを選びます。最後に、どの答えが正しかったかが表示されます。何も保存・送信されません。",introR:"これは WIDA ACCESS リーディング（Reading）テストの練習です。お子さんは英語の短い文章を読んで、答えを選びます。最後に、どの答えが正しかったかが表示されます。何も保存・送信されません。",steps:["Chrome が入ったパソコンかタブレットを使ってください。リスニングではヘッドホンがあると便利です。","ボタンを押すのも答えを選ぶのも、お子さん自身にさせてください。","リスニングでは、Play を押すともう一度聞けます。","最後に一緒に答えを見て、難しかった問題について話しましょう。"],tipQL:"お子さんは話を聞いて、答えの枠を一つ選びます。Play を押すともう一度聞けます。",tipQR:"お子さんは文を読み、絵を見て、答えを一つ選びます。本番のリーディングテストには音声がないので、ここの問題にも音声はありません。",tipDone:"おしまいです！一緒に答えを見ましょう。「Try again」を押すと、もう一度練習できます。"},
+ko:{introL:"WIDA ACCESS 듣기(Listening) 시험 연습입니다. 아이가 짧은 영어 말을 듣고 답을 고릅니다. 마지막에 어떤 답이 맞았는지 보여 줍니다. 아무것도 저장되거나 보내지지 않습니다.",introR:"WIDA ACCESS 읽기(Reading) 시험 연습입니다. 아이가 짧은 영어 글을 읽고 답을 고릅니다. 마지막에 어떤 답이 맞았는지 보여 줍니다. 아무것도 저장되거나 보내지지 않습니다.",steps:["크롬(Chrome)이 있는 컴퓨터나 태블릿을 사용하세요. 듣기에는 헤드폰이 있으면 좋습니다.","버튼을 누르고 답을 고르는 것은 아이가 직접 하게 해 주세요.","듣기에서는 Play를 누르면 다시 들을 수 있습니다.","마지막에 함께 답을 확인하고, 어려웠던 문제에 대해 이야기해 보세요."],tipQL:"아이가 말하는 사람의 말을 듣고 답 칸을 하나 고릅니다. Play를 누르면 다시 들을 수 있습니다.",tipQR:"아이가 글을 읽고 그림을 본 뒤 답을 하나 고릅니다. 실제 읽기 시험에는 소리가 없어서 여기 문제에도 소리가 없습니다.",tipDone:"끝났습니다! 함께 답을 확인해 보세요. “Try again”을 누르면 다시 연습할 수 있습니다."},
+pt:{introL:"Este é um treino para a prova de Listening (ouvir) do WIDA ACCESS. Seu filho ouve falas curtas em inglês e escolhe uma resposta. No final, a página mostra quais respostas estavam certas. Nada é salvo nem enviado.",introR:"Este é um treino para a prova de Reading (leitura) do WIDA ACCESS. Seu filho lê textos curtos em inglês e escolhe uma resposta. No final, a página mostra quais respostas estavam certas. Nada é salvo nem enviado.",steps:["Use um computador ou tablet com o Chrome. Fones de ouvido ajudam no Listening.","Deixe seu filho apertar os botões e escolher as respostas sozinho.","No Listening, seu filho pode apertar Play para ouvir de novo.","No final, vejam as respostas juntos. Conversem sobre as que foram difíceis."],tipQL:"Seu filho ouve quem está falando e escolhe uma resposta. Aperte Play para ouvir de novo.",tipQR:"Seu filho lê as palavras, olha a imagem e escolhe uma resposta. A prova de Reading de verdade não tem som, então estas perguntas também não têm.",tipDone:"Terminou! Vejam as respostas juntos. Vocês podem apertar “Try again” para treinar de novo."},
+zh:{introL:"这是 WIDA ACCESS 听力（Listening）考试的练习。孩子听简短的英语对话或讲解，然后选择答案。最后，页面会显示哪些答案是对的。不会保存或发送任何内容。",introR:"这是 WIDA ACCESS 阅读（Reading）考试的练习。孩子阅读简短的英语短文，然后选择答案。最后，页面会显示哪些答案是对的。不会保存或发送任何内容。",steps:["请使用装有 Chrome 浏览器的电脑或平板。听力练习时戴耳机会更好。","请让孩子自己按按钮、自己选答案。","听力练习时，孩子可以按 Play 再听一遍。","最后一起看答案，聊一聊哪些题比较难。"],tipQL:"孩子听说话的人讲，然后选一个答案框。按 Play 可以再听一遍。",tipQR:"孩子读文字、看图片，然后选一个答案。正式的阅读考试没有声音，所以这里的题目也没有声音。",tipDone:"完成了！一起看看答案。可以按“Try again”再练习一次。"},
+gu:{introL:"આ WIDA ACCESS સાંભળવા (Listening) ની કસોટીની પ્રેક્ટિસ છે. બાળક અંગ્રેજીમાં ટૂંકી વાતો સાંભળે છે અને જવાબ પસંદ કરે છે. અંતે, પેજ બતાવે છે કે કયા જવાબ સાચા હતા. કંઈ સેવ કે મોકલાતું નથી.",introR:"આ WIDA ACCESS વાંચન (Reading) ની કસોટીની પ્રેક્ટિસ છે. બાળક અંગ્રેજીમાં ટૂંકા લખાણ વાંચે છે અને જવાબ પસંદ કરે છે. અંતે, પેજ બતાવે છે કે કયા જવાબ સાચા હતા. કંઈ સેવ કે મોકલાતું નથી.",steps:["Chrome વાળું કમ્પ્યુટર અથવા ટેબ્લેટ વાપરો. Listening માટે હેડફોન મદદરૂપ છે.","બાળકને જાતે બટન દબાવવા અને જવાબ પસંદ કરવા દો.","Listening માં, ફરી સાંભળવા માટે બાળક Play દબાવી શકે છે.","અંતે સાથે જવાબ જુઓ. જે અઘરા લાગ્યા તેના વિશે વાત કરો."],tipQL:"બાળક બોલનારને સાંભળે છે, પછી એક જવાબનું ખાનું પસંદ કરે છે. ફરી સાંભળવા Play દબાવો.",tipQR:"બાળક શબ્દો વાંચે છે, ચિત્ર જુએ છે, પછી એક જવાબ પસંદ કરે છે. સાચી Reading કસોટીમાં અવાજ નથી, તેથી આ પ્રશ્નોમાં પણ અવાજ નથી.",tipDone:"પૂરું થયું! સાથે જવાબ જુઓ. ફરી પ્રેક્ટિસ કરવા “Try again” દબાવી શકો છો."},
+ur:{introL:"یہ WIDA ACCESS سننے (Listening) کے امتحان کی مشق ہے۔ بچہ انگریزی میں مختصر باتیں سنتا ہے اور جواب چنتا ہے۔ آخر میں صفحہ دکھاتا ہے کہ کون سے جواب درست تھے۔ کچھ بھی محفوظ یا کہیں نہیں بھیجا جاتا۔",introR:"یہ WIDA ACCESS پڑھنے (Reading) کے امتحان کی مشق ہے۔ بچہ انگریزی میں مختصر تحریریں پڑھتا ہے اور جواب چنتا ہے۔ آخر میں صفحہ دکھاتا ہے کہ کون سے جواب درست تھے۔ کچھ بھی محفوظ یا کہیں نہیں بھیجا جاتا۔",steps:["Chrome والا کمپیوٹر یا ٹیبلٹ استعمال کریں۔ Listening کے لیے ہیڈفون مددگار ہیں۔","بچے کو خود بٹن دبانے اور جواب چننے دیں۔","Listening میں، بچہ دوبارہ سننے کے لیے Play دبا سکتا ہے۔","آخر میں مل کر جواب دیکھیں۔ جو مشکل تھے ان کے بارے میں بات کریں۔"],tipQL:"بچہ بولنے والے کو سنتا ہے، پھر ایک جواب والا خانہ چنتا ہے۔ دوبارہ سننے کے لیے Play دبائیں۔",tipQR:"بچہ الفاظ پڑھتا ہے، تصویر دیکھتا ہے، پھر ایک جواب چنتا ہے۔ اصل Reading امتحان میں آواز نہیں ہوتی، اس لیے ان سوالوں میں بھی آواز نہیں ہے۔",tipDone:"مکمل ہو گیا! مل کر جواب دیکھیں۔ دوبارہ مشق کے لیے “Try again” دبا سکتے ہیں۔"}
+};
+
+
+/* ---------- state ---------- */
+let ST={};try{ST=JSON.parse(localStorage.getItem('spkHomeSet')||'{}')}catch(e){}
+const S={name:'',lang:TX[ST.lang]?ST.lang:'en',rate:ST.rate||.85,skip:false};
+const saveSet=()=>{try{const o=JSON.parse(localStorage.getItem('spkHomeSet')||'{}');o.lang=S.lang;o.rate=S.rate;localStorage.setItem('spkHomeSet',JSON.stringify(o))}catch(e){}};
+const SCREENS=[{k:'name'},{k:'intro'},{k:'big'},{k:'q',lesson:1,item:SET.lesson.q1,n:1},{k:'q',lesson:2,item:SET.lesson.q2,n:2},{k:'ready'},...SET.test.map((it,i)=>({k:'q',test:1,item:it,n:i+1})),{k:'done'}];
+const TESTS=SCREENS.filter(s=>s.test);
+let cur=0,runId=0,ans=new Map();
+
+/* ---------- speech ---------- */
+let VG=null,VS=null;
+function pickVoices(){const vs=(window.speechSynthesis?speechSynthesis.getVoices():[]).filter(v=>/^en[-_]US/i.test(v.lang));
+  VG=vs.find(v=>/female|Samantha|Jenny|Aria|Zira|Google US English/i.test(v.name))||vs[0]||null;
+  VS=vs.find(v=>v!==VG&&/Guy|David|Mark|Alex|Male/i.test(v.name))||vs.find(v=>v!==VG)||VG}
+function speak(text,who,done){
+  try{speechSynthesis.cancel();if(!VG)pickVoices();const u=new SpeechSynthesisUtterance(text);u.lang='en-US';
+    const sp=SPK[who];u.rate=S.rate;if(sp){u.voice=(sp.voice==='s'?VS:VG)||null;u.pitch=sp.pitch}else{if(VG)u.voice=VG}
+    let fin=false;const end=()=>{if(!fin){fin=true;done&&done()}};u.onend=end;u.onerror=end;speechSynthesis.speak(u);
+  }catch(e){setTimeout(()=>done&&done(),700)}
+}
+function modal(h){$('mbox').innerHTML=h;$('modal').classList.add('show')}
+function closeModal(){$('modal').classList.remove('show')}
+
+/* ---------- navigation ---------- */
+function setNext(on){$('next').disabled=!(on||S.skip);$('next').classList.toggle('on',!!on)}
+function go(i){runId++;try{speechSynthesis.cancel()}catch(e){}cur=Math.max(0,Math.min(SCREENS.length-1,i));render()}
+$('next').onclick=()=>go(cur+1);$('back').onclick=()=>go(cur-1);
+function render(){
+  const sc=SCREENS[cur],p=$('panel');
+  const ti=TESTS.indexOf(sc),pct=sc.k==='done'?100:sc.lesson===2?50:ti<0?(sc.k==='ready'?100:0):Math.round(ti/TESTS.length*100);
+  $('pct').textContent=pct;$('progI').style.width=pct+'%';$('who').textContent=S.name||'Practice Student';
+  $('back').disabled=cur===0;setNext(false);
+  ({name:rName,intro:rIntro,big:rBig,q:rQ,ready:rReady,done:rDone})[sc.k](p,sc);
+}
+function chain(lines,each,end){const id=runId;let i=0;const step=()=>{if(id!==runId)return;if(i>=lines.length){end&&end();return}const L=lines[i++];each&&each(L);if(!L.s){setTimeout(step,L.wait||900);return}speak(L.s,L.w,()=>setTimeout(step,380))};step()}
+function rName(p){
+  p.innerHTML=`<div class="full" style="align-items:center;justify-content:center;text-align:center;gap:14px"><div class="langs"><b>Parents: choose your language for help</b><div class="chips" style="margin-top:6px">${LANGS.map(([c,n])=>`<button class="chip" data-l="${c}" lang="${c}">${esc(n)}</button>`).join('')}</div></div>
+   <h2 style="margin:6px 0 0">Hi! What is your name?</h2><input id="nm" type="text" value="${esc(S.name)}" placeholder="Type your name" style="font:22px Arial;padding:10px;border:2px solid ${N};border-radius:6px;width:min(100%,360px);text-align:center">
+   <p style="margin:0">Then select <b>Next</b> →</p><p style="margin:0;color:#555;font-size:15px">Practice from Mr. Ginn, ESOL teacher</p></div>`;
+  $('nm').oninput=()=>{S.name=$('nm').value.trim();$('who').textContent=S.name||'Practice Student'};
+  p.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{S.lang=b.dataset.l;saveSet();openHelp()});
+  setNext(true);
+}
+const boxed=(html)=>`<div class="full"><div class="top"><h2>${D} Practice</h2><button class="std" id="pl">▶ Play</button></div><div style="flex:1"></div><div style="border:3px solid var(--red);padding:12px 14px;font-weight:700;line-height:2">${html}</div><div style="flex:1"></div></div>`;
+function rIntro(p){
+  const t=`You will take a ${D} test in English. First, you will learn how to take the ${D} test. Find the Next button at the top. When you can go to the next screen, the Next button changes from off to on. Now, select Next.`;
+  p.innerHTML=boxed(`You will take a ${D} test in English. First, you will learn how to take the ${D} test.<br>Find the <b>Next</b> button <span style="border:1px solid #888;padding:0 8px">→</span> at the top.<br>When you can go to the next screen, the Next button changes from off <span style="border:1px solid #888;padding:0 8px">→</span> to on <span style="background:${N};color:#fff;padding:0 8px">→</span>.<br>Now, select Next.`);
+  const pl=()=>{const id=runId;speak(t,null,()=>{if(id===runId)setNext(true)})};$('pl').onclick=pl;(r0=>setTimeout(()=>{if(r0===runId)pl()},300))(runId);
+}
+function rBig(p){
+  const B=SET.lesson.big;
+  p.innerHTML=`<div class="full"><div class="top"><h2>${D} Practice</h2><button class="std" id="pl">▶ Play</button></div><div class="say" id="say"></div>
+   ${B.words?`<p class="words" id="bw" style="font-weight:700">${esc(B.words)}</p>`:''}<div class="pic" style="max-width:560px;margin:0 auto;width:100%">${PIC[B.pic]}</div></div>`;
+  const lines=R?[{s:"First, there is a screen with a big picture. This screen gives you the topic for the questions."},{s:"Read the words and look at the picture. Then, select Next.",hl:'bw'}]
+    :[{s:"First, there is a screen with a big picture. This screen gives you the topic for the questions."},{s:"If there are words on the screen, take time and read the words."},{s:"Then, you will select Play. Now listen."}];
+  const play=()=>{$('pl').disabled=true;chain(lines,L=>{$('say').textContent=L.s;document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));if(L.hl&&$(L.hl))$(L.hl).classList.add('hl')},()=>{$('pl').disabled=false;$('say').textContent='';document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));setNext(true)})};
+  $('pl').onclick=play;(r0=>setTimeout(()=>{if(r0===runId)play()},300))(runId);
+}
+function rReady(p){
+  const t=R?"Now you will start the test. There is no sound on the Reading test. If you need help, ask a grown-up. Select Next to start the test."
+    :"Now you will start the test. Remember, find the words and pictures on the screen first. When you are ready, select Play. If you need help, ask a grown-up. Select Next to start the test.";
+  p.innerHTML=boxed(R?`Now you will start the test. There is no sound on the Reading test.<br>If you need help, ask a grown-up.<br>Select Next <span style="background:${N};color:#fff;padding:0 8px">→</span> to start the test.`
+    :`Now you will start the test. Remember, find the words and pictures on the screen first.<br>When you are ready, select Play.<br>If you need help, ask a grown-up.<br>Select Next <span style="background:${N};color:#fff;padding:0 8px">→</span> to start the test.`);
+  const pl=()=>{const id=runId;speak(t,null,()=>{if(id===runId)setNext(true)})};$('pl').onclick=pl;(r0=>setTimeout(()=>{if(r0===runId)pl()},300))(runId);
+}
+function leftContent(it){
+  let h='';
+  if(it.words)h+=`<p class="words" id="wd">${esc(it.words)}</p>`;
+  if(it.passage)h+=`<div class="passage" id="wd">${esc(it.passage)}</div>`;
+  if(it.letter)h+=`<div class="letter" id="wd">${it.letter}</div>`;
+  if(it.sign)h+=`<div class="sign">${it.sign}</div>`;
+  if(it.cover)h+=`<div class="cover" aria-label="Book cover"><div><b>${esc(it.cover.title)}</b></div>${SV('0 0 200 110',`<path d="M30 80 q40 -60 80 -10 q30 -30 60 10" fill="#7fc4ee"/><ellipse cx="100" cy="70" rx="40" ry="18" fill="#3f9a3a" stroke="#111" stroke-width="2"/><circle cx="64" cy="66" r="9" fill="#3f9a3a" stroke="#111" stroke-width="2"/>`)}<div>${esc(it.cover.by)}</div><div>${esc(it.cover.art)}</div></div>`;
+  if(it.table)h+=`<table class="dt"><caption>${esc(it.table.cap)}</caption>${it.table.rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table>`;
+  if(it.pic)h+=`<div class="pic">${PIC[it.pic]}</div>`;
+  return h;
+}
+function rQ(p,sc){
+  const it=sc.item,listen=!R,id=SCREENS.indexOf(sc);
+  p.innerHTML=`<div class="split"><div class="left"><div class="top"><h2>${D} Practice</h2>${sc.test&&R?'':'<button class="std" id="pl">▶ Play</button>'}</div>
+    ${listen?`<div class="spk" id="spk">${it.spk.map(w=>`<span data-w="${w}">${SPK[w].face}</span>`).join('')}</div>`:''}
+    <div class="say" id="say"></div>${leftContent(it)}</div>
+   <div class="right"><div class="qrow"><span class="qnum">${sc.n}</span>${R&&it.q?`<span class="qtxt">${esc(it.q)}</span>`:''}</div>
+    <div role="radiogroup" id="chs" style="display:flex;flex-direction:column;gap:8px">${it.choices.map((c,i)=>`<button class="ch${c.i?' pk':''}" role="radio" aria-checked="false" data-i="${i}" aria-label="${esc(c.t||'')}"><span class="dot"></span>${c.i?ICON[c.i]:esc(c.t)}</button>`).join('')}</div></div></div>`;
+  const chs=[...p.querySelectorAll('.ch')];
+  const pick=i=>{chs.forEach((b,j)=>b.setAttribute('aria-checked',String(j===i)))};
+  const lock=on=>chs.forEach(b=>b.disabled=on);
+  if(ans.has(id))pick(ans.get(id));
+  chs.forEach(b=>b.onclick=()=>{const i=+b.dataset.i;pick(i);ans.set(id,i);setNext(true)});
+  const say=t=>$('say').textContent=t||'';
+  const clearHl=()=>p.querySelectorAll('.hl,.talk').forEach(e=>e.classList.remove('hl','talk'));
+  const talk=w=>{clearHl();const s=p.querySelector(`[data-w="${w}"] svg`);if(s)s.classList.add('talk')};
+  const audio=()=>(it.audio||[]).map(a=>({s:a.s,w:a.w==='n'?null:a.w,talk:a.w}));
+  let lines=[];
+  if(sc.lesson===1){
+    lines=[
+     ...(it.pre!==''?[{box:it.pre||'This is a practice question.'}]:[]),
+     ...(listen?[{box:'For Listening questions, you listen to a speaker. There is a picture of the speaker.',hl:'spk'},{box:'Then, listen to the question.'},...audio()]:[{box:'There are words above the picture. Read all the words on the screen.',hl:'wd'}]),
+     {box:`Every ${D} question has ${it.choices.length} answer choices.`.replace(`Every Reading question`,'This question'),hl:'chs'},
+     {box:'Finally, choose your answer. Select the answer box.'.replace('Finally, c',R?'Then, c':'Finally, c')},
+     ...(R?[{box:`This question is done for you. The answer “${it.choices[it.demo[0]].t.toLowerCase()}” is selected.`,sel:it.demo[0]}]:[]),
+     {box:'You can change your answer. Select a different box.',sel:it.demo[0]},
+     {box:it.demoSay,sel:it.demo[1]},
+     {box:listen?'Now it’s your turn. Listen to the speaker and answer the practice question.':'Now it’s your turn. Answer the practice question. Then, select Next.',sel:-1},
+     ...(listen?audio():[])];
+  }else if(sc.lesson===2){
+    lines=listen?[{box:'Good! Some questions have 2 speakers.',hl:'spk'},{box:'Now, practice again. Listen to the 2 speakers and answer the question.'},...audio()]
+      :[{box:'Good! Remember to read all the words on the screen.'},{box:it.four?'Now, practice again. This question has 4 answer choices.':'Now, practice again.'}];
+  }else lines=listen?audio():[];
+  const run=()=>{if($('pl'))$('pl').disabled=true;lock(true);
+    chain(lines.map(L=>L.box!==undefined?{...L,s:L.box}:L),L=>{
+      if(L.box!==undefined)say(L.box);else if(L.talk){talk(L.talk);}
+      if(L.box!==undefined){clearHl();if(L.hl&&$(L.hl))$(L.hl).classList.add('hl')}
+      if(L.sel!==undefined){if(L.sel<0){chs.forEach(b=>b.setAttribute('aria-checked','false'))}else pick(L.sel)}
+    },()=>{clearHl();if($('pl'))$('pl').disabled=false;lock(false);if(ans.has(id))setNext(true)});
+  };
+  if($('pl'))$('pl').onclick=()=>{if(sc.test||sc.lesson===2){runId++;const id2=runId;$('pl').disabled=true;lock(true);chain(audio(),L=>talk(L.talk),()=>{if(id2!==runId)return;clearHl();$('pl').disabled=false;lock(false)})}else run()};
+  if(lines.length)(r0=>setTimeout(()=>{if(r0===runId)run()},300))(runId);else{lock(false)}
+  if(S.skip)lock(false);
+  if(ans.has(id)&&!sc.lesson)setNext(true);
+}
+function rDone(p){
+  const rows=TESTS.map(sc=>{const id=SCREENS.indexOf(sc),it=sc.item,my=ans.get(id),ok=my===it.a;
+    const qt=R?it.q:(it.audio.find(a=>a.w==='n')||{}).s;
+    return {ok,html:`<li><span class="mk ${ok?'ok':'no'}">${ok?'✓':'→'}</span><div><b>${sc.n}. ${esc(qt||'')}</b><br><small>${my===undefined?'No answer':'Your answer: '+esc(it.choices[my].t)}${ok?'':' · Right answer: <b>'+esc(it.choices[it.a].t)+'</b>'}</small></div></li>`}});
+  const n=rows.filter(r=>r.ok).length;
+  const msg=n===rows.length?'Amazing! You got them all!':n>=rows.length*.6?'Great job! Keep practicing.':'Good try! Practice makes you stronger.';
+  p.innerHTML=`<div class="full" style="align-items:center;text-align:center;gap:8px;overflow:auto"><h2 style="margin:6px 0 0">You are finished!</h2>
+   <p style="margin:0;font-size:22px;font-weight:800;color:${N}">${n} of ${rows.length} right</p><p style="margin:0">${msg}</p>
+   <ul class="res">${rows.map(r=>r.html).join('')}</ul>
+   <p style="margin:0;font-size:13px;color:#555">This is practice only. It is not a test score.</p>
+   <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="std fill" id="again">Try again</button><a class="std" href="./">← Back to all practice</a></div></div>`;
+  $('again').onclick=()=>{TESTS.forEach(sc=>ans.delete(SCREENS.indexOf(sc)));go(SCREENS.indexOf(TESTS[0]))};
+}
+
+/* ---------- Parent Help ---------- */
+$('gear').onclick=()=>openHelp();
+function tipKey(){const sc=SCREENS[cur];if(sc.k==='name')return 'name';if(sc.k==='done')return 'done';if(sc.k==='q')return R?'qr':'ql';return 'listen'}
+function openHelp(){
+  const base=TX[S.lang]||TX.en,m=MX[S.lang]||MX.en,rtl=S.lang==='ur',k=tipKey();
+  const tip=k==='ql'?m.tipQL:k==='qr'?m.tipQR:k==='done'?m.tipDone:base.tip[k];
+  modal(`<div class="hbox" dir="${rtl?'rtl':'ltr'}" lang="${S.lang}"><div class="chips" style="margin-bottom:10px">${LANGS.map(([c,n])=>`<button class="chip${c===S.lang?' on':''}" data-l="${c}" lang="${c}">${esc(n)}</button>`).join('')}</div>
+   <h3>${esc(base.title)}</h3><p>${esc(R?m.introR:m.introL)}</p><ol>${m.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+   <div class="tipbox"><b>${esc(base.here)}:</b> ${esc(tip)}</div>
+   <div class="set"><b>${esc(base.opts)}</b>
+   <label><input type="checkbox" id="o4" ${S.skip?'checked':''}> ${esc(base.skip)}</label>
+   <label>${esc(base.speed)} <select id="o3">${[.7,.85,1].map((v,i)=>`<option value="${v}" ${S.rate==v?'selected':''}>${esc(base.sp[i])}</option>`).join('')}</select></label></div>
+   <div style="display:flex;justify-content:center;margin-top:12px"><button class="std fill" id="ok">${esc(base.close)}</button></div></div>`);
+  const apply=()=>{S.skip=$('o4').checked;S.rate=+$('o3').value;saveSet()};
+  document.querySelectorAll('.hbox .chip').forEach(b=>b.onclick=()=>{apply();S.lang=b.dataset.l;saveSet();openHelp()});
+  $('ok').onclick=()=>{apply();closeModal();if(S.skip){setNext(!$('next').disabled);document.querySelectorAll('.ch').forEach(b=>b.disabled=false)}};
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+try{pickVoices();speechSynthesis.onvoiceschanged=pickVoices}catch(e){}
+render();
+}
+</script>
+</body>
+</html>

@@ -298,19 +298,19 @@ function rIntro(p){
   const t="You will take a Writing test in English. First, you will learn how to take the Writing test. Find the Next button at the top. When you can go to the next screen, the Next button changes from off to on. Now, select Next.";
   p.innerHTML=`<div class="full"><div class="top"><h2>Writing Practice</h2><button class="std" id="pl">▶ Play</button></div><div style="flex:1"></div>
    <div style="border:3px solid var(--red);padding:12px 14px;font-weight:700;line-height:2">You will take a Writing test in English. First, you will learn how to take the Writing test.<br>Find the <b>Next</b> button <span style="border:1px solid #888;padding:0 8px">→</span> at the top.<br>When you can go to the next screen, the Next button changes from off <span style="border:1px solid #888;padding:0 8px">→</span> to on <span style="background:${N};color:#fff;padding:0 8px">→</span>.<br>Now, select Next.</div><div style="flex:1"></div></div>`;
-  const pl=()=>{const id=runId;speak(t,()=>{if(id===runId)setNext(true)})};$('pl').onclick=pl;setTimeout(pl,300);
+  const pl=()=>{const id=runId;speak(t,()=>{if(id===runId)setNext(true)})};$('pl').onclick=pl;(r0=>setTimeout(()=>{if(r0===runId)pl()},300))(runId);
 }
 function rBig(p,sc){
   p.innerHTML=`<div class="full"><div class="top"><h2>Writing Practice</h2><button class="std" id="pl">▶ Play</button></div><div class="say" id="say"></div>
    <p class="cap" style="font-weight:700">${esc(sc.cap)}</p><div class="picbox" style="max-width:520px;margin:0 auto;width:100%">${PICS[sc.pic]}</div></div>`;
   const play=()=>{$('pl').disabled=true;chain(sc.lines,L=>{$('say').textContent=L.clear?'':L.say},()=>{$('pl').disabled=false;$('say').textContent='';setNext(true)})};
-  $('pl').onclick=play;setTimeout(play,300);
+  $('pl').onclick=play;(r0=>setTimeout(()=>{if(r0===runId)play()},300))(runId);
 }
 function rReady(p){
   const t="Now you will start the practice test. Remember, find the words and pictures on the screen first. When you are ready, select Play. If you need help, ask a grown-up. Select Next to start.";
   p.innerHTML=`<div class="full"><div class="top"><h2>Writing Practice</h2><button class="std" id="pl">▶ Play</button></div><div style="flex:1"></div>
    <div style="border:3px solid var(--red);padding:12px 14px;font-weight:700;line-height:2">Now you will start the practice test. Remember, find the words and pictures on the screen first.<br>When you are ready, select Play.<br>If you need help, ask a grown-up.<br>Select Next <span style="background:${N};color:#fff;padding:0 8px">→</span> to start.</div><div style="flex:1"></div></div>`;
-  const pl=()=>{const id=runId;speak(t,()=>{if(id===runId)setNext(true)})};$('pl').onclick=pl;setTimeout(pl,300);
+  const pl=()=>{const id=runId;speak(t,()=>{if(id===runId)setNext(true)})};$('pl').onclick=pl;(r0=>setTimeout(()=>{if(r0===runId)pl()},300))(runId);
 }
 function rW(p,sc){
   const multi=sc.tabs.length>1;
@@ -339,7 +339,7 @@ function rW(p,sc){
       ()=>{clearHl();$('pl').disabled=false;p.querySelectorAll('.tab').forEach(b=>b.disabled=false);setNext(true)})};
   $('pl').onclick=play;
   if(S.skip)p.querySelectorAll('.tab').forEach(b=>b.disabled=false);
-  setTimeout(play,300);
+  (r0=>setTimeout(()=>{if(r0===runId)play()},300))(runId);
   if($('chk'))$('chk').onclick=()=>showFeedback(sc,ta.value);
 }
 function showFeedback(sc,text){

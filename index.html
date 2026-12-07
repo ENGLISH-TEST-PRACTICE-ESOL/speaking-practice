@@ -68,6 +68,15 @@ button:focus-visible,a:focus-visible{outline:3px solid #4fa3ff;outline-offset:2p
 .info svg{width:120px;height:120px}
 .info h3{margin:0 0 8px;font-size:24px;color:var(--navy)}
 .info p{margin:0 0 10px}
+.cq{font-size:22px;color:var(--navy);margin:4px 0 12px}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:560px){.choices{grid-template-columns:1fr}}
+.choice{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;background:#fff;border:3px solid var(--navy);border-radius:16px;padding:18px 16px;color:inherit;text-decoration:none;box-shadow:0 4px 0 #0b2d5b33}
+.choice:hover{background:#f5f8ff}
+.choice svg{width:84px;height:84px}
+.choice b{font-size:22px;color:var(--navy)}
+.choice span{font-size:16px}
+.choice .go2{margin-top:auto;font-weight:700;color:#fff;background:var(--navy);border-radius:8px;padding:8px 14px}
 .go{display:inline-flex;align-items:center;gap:10px;font:700 20px Arial;background:var(--navy);color:#fff;border-radius:10px;padding:14px 22px;text-decoration:none;min-height:52px;margin-top:6px}
 </style>
 
@@ -98,9 +107,20 @@ const GRADES=[
  {id:'grade-4-5',num:'4–5',name:'Grades 4–5',sub:'4th and 5th grade'}];
 /* status: ready (link) | soon | paper */
 const PLAN={
- 'grade-1':{listening:{s:'soon'},reading:{s:'soon'},speaking:{s:'ready',href:'speaking-1-3.html'},writing:{s:'paper'}},
- 'grade-2-3':{listening:{s:'soon'},reading:{s:'soon'},speaking:{s:'ready',href:'speaking-1-3.html'},writing:{s:'paper'}},
- 'grade-4-5':{listening:{s:'soon'},reading:{s:'soon'},speaking:{s:'soon'},writing:{s:'ready',href:'writing-4-5.html'}}};
+ 'grade-1':{listening:{s:'ready',href:'mc.html?t=L1'},reading:{s:'ready',href:'mc.html?t=R13'},speaking:{s:'ready',choose:{starter:'speaking-starter.html',full:'speaking-1-3.html'}},writing:{s:'paper'}},
+ 'grade-2-3':{listening:{s:'ready',href:'mc.html?t=L23'},reading:{s:'ready',href:'mc.html?t=R13'},speaking:{s:'ready',choose:{starter:'speaking-starter.html',full:'speaking-1-3.html'}},writing:{s:'paper'}},
+ 'grade-4-5':{listening:{s:'ready',href:'mc.html?t=L45'},reading:{s:'ready',href:'mc.html?t=R45'},speaking:{s:'ready',choose:{starter:'speaking-starter.html',full:'speaking-4-5.html'}},writing:{s:'ready',href:'writing-4-5.html'}}};
+const UI2={
+en:{chooseQ:"Which practice fits your child?",starterD:"For children who are just beginning to learn English. They name things they see, in words or short phrases.",fullD:"For children who can talk in English sentences. They describe pictures and tell short stories.",notSure:"Not sure? Start with Starter Speaking. If it feels easy, try Full Speaking. Every child grows at their own pace, and both practices are helpful. Mr. Ginn can also tell you which one to use."},
+es:{chooseQ:"¿Qué práctica es mejor para su hijo?",starterD:"Para niños que están empezando a aprender inglés. Nombran cosas que ven, con palabras o frases cortas.",fullD:"Para niños que pueden hablar en inglés con oraciones. Describen imágenes y cuentan historias cortas.",notSure:"¿No está seguro? Empiece con Starter Speaking. Si le parece fácil, pruebe Full Speaking. Cada niño aprende a su propio ritmo, y las dos prácticas ayudan. Mr. Ginn también le puede decir cuál usar."},
+vi:{chooseQ:"Bài luyện tập nào phù hợp với con?",starterD:"Dành cho trẻ mới bắt đầu học tiếng Anh. Con gọi tên những thứ con thấy, bằng từ hoặc cụm từ ngắn.",fullD:"Dành cho trẻ có thể nói tiếng Anh thành câu. Con mô tả hình ảnh và kể chuyện ngắn.",notSure:"Chưa chắc? Hãy bắt đầu với Starter Speaking. Nếu thấy dễ, hãy thử Full Speaking. Mỗi trẻ tiến bộ theo cách riêng, và cả hai bài đều có ích. Thầy Ginn cũng có thể cho bạn biết nên chọn bài nào."},
+ja:{chooseQ:"お子さんに合う練習はどちらですか？",starterD:"英語を学び始めたばかりのお子さん向けです。見えるものの名前を、単語や短い言葉で言います。",fullD:"英語で文を話せるお子さん向けです。絵の説明をしたり、短いお話をしたりします。",notSure:"迷ったら、まず Starter Speaking から始めてください。簡単だと感じたら Full Speaking を試しましょう。成長のペースは一人ひとり違い、どちらの練習も役に立ちます。どちらがよいか、Mr. Ginn に聞くこともできます。"},
+ko:{chooseQ:"아이에게 맞는 연습은 무엇일까요?",starterD:"영어를 막 배우기 시작한 아이를 위한 연습입니다. 보이는 것의 이름을 단어나 짧은 말로 말합니다.",fullD:"영어로 문장을 말할 수 있는 아이를 위한 연습입니다. 그림을 설명하고 짧은 이야기를 합니다.",notSure:"잘 모르겠다면 Starter Speaking부터 시작하세요. 쉽게 느껴지면 Full Speaking을 해 보세요. 아이마다 성장 속도가 다르고, 두 연습 모두 도움이 됩니다. 어떤 것을 하면 좋을지 Mr. Ginn에게 물어보셔도 됩니다."},
+pt:{chooseQ:"Qual treino combina com seu filho?",starterD:"Para crianças que estão começando a aprender inglês. Elas dizem o nome das coisas que veem, com palavras ou frases curtas.",fullD:"Para crianças que já falam inglês em frases. Elas descrevem imagens e contam histórias curtas.",notSure:"Não tem certeza? Comece com o Starter Speaking. Se parecer fácil, tente o Full Speaking. Cada criança aprende no seu ritmo, e os dois treinos ajudam. O Mr. Ginn também pode dizer qual usar."},
+zh:{chooseQ:"哪个练习适合您的孩子？",starterD:"适合刚开始学英语的孩子。孩子用单词或短语说出看到的东西。",fullD:"适合能用英语说句子的孩子。孩子描述图片、讲简短的故事。",notSure:"不确定？请先从 Starter Speaking 开始。如果觉得简单，再试试 Full Speaking。每个孩子进步的速度都不一样，两个练习都有帮助。也可以问 Mr. Ginn 该用哪一个。"},
+gu:{chooseQ:"તમારા બાળક માટે કઈ પ્રેક્ટિસ યોગ્ય છે?",starterD:"હમણાં જ અંગ્રેજી શીખવાનું શરૂ કરનારા બાળકો માટે. તેઓ જે જુએ છે તેના નામ શબ્દો કે ટૂંકા વાક્યાંશમાં કહે છે.",fullD:"અંગ્રેજીમાં વાક્યો બોલી શકતા બાળકો માટે. તેઓ ચિત્રોનું વર્ણન કરે છે અને ટૂંકી વાર્તા કહે છે.",notSure:"ખાતરી નથી? Starter Speaking થી શરૂ કરો. જો સહેલું લાગે, તો Full Speaking અજમાવો. દરેક બાળક પોતાની ગતિએ આગળ વધે છે, અને બંને પ્રેક્ટિસ મદદરૂપ છે. કઈ વાપરવી તે Mr. Ginn પણ કહી શકે છે."},
+ur:{chooseQ:"آپ کے بچے کے لیے کون سی مشق مناسب ہے؟",starterD:"ان بچوں کے لیے جو ابھی انگریزی سیکھنا شروع کر رہے ہیں۔ وہ جو چیزیں دیکھتے ہیں ان کے نام الفاظ یا مختصر جملوں میں بتاتے ہیں۔",fullD:"ان بچوں کے لیے جو انگریزی میں جملے بول سکتے ہیں۔ وہ تصویروں کو بیان کرتے ہیں اور مختصر کہانیاں سناتے ہیں۔",notSure:"یقین نہیں؟ Starter Speaking سے شروع کریں۔ اگر آسان لگے تو Full Speaking آزمائیں۔ ہر بچہ اپنی رفتار سے سیکھتا ہے، اور دونوں مشقیں مددگار ہیں۔ Mr. Ginn بھی بتا سکتے ہیں کہ کون سی استعمال کریں۔"}
+};
 const DOM={
  listening:{name:'Listening',what:'Your child listens to short talks and conversations, then answers questions by choosing a picture or an answer.'},
  reading:{name:'Reading',what:'Your child reads short texts in English, then answers questions about them.'},
@@ -111,6 +131,8 @@ const ICON={
  reading:`<svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="40" fill="${N}"/><path d="M18 28 q12 -6 24 2 v30 q-12 -8 -24 -2z M66 28 q-12 -6 -24 2 v30 q12 -8 24 -2z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M24 36 h12 M24 42 h12 M48 36 h12 M48 42 h12" stroke="${N}" stroke-width="2"/></svg>`,
  speaking:`<svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="40" fill="${N}"/><circle cx="38" cy="36" r="12" fill="none" stroke="#fff" stroke-width="4"/><path d="M18 68 q20 -24 40 0" fill="none" stroke="#fff" stroke-width="4"/><path d="M56 28 q6 6 0 12 M62 22 q12 12 0 24" stroke="#fff" stroke-width="3.5" fill="none"/></svg>`,
  writing:`<svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="40" fill="${N}"/><path d="M26 58 l4 -12 l26 -26 l8 8 l-26 26z" fill="#ffd84d" stroke="#fff" stroke-width="2.5"/><path d="M26 58 l12 -4" stroke="#fff" stroke-width="2.5"/><path d="M52 24 l8 8" stroke="#fff" stroke-width="2.5"/></svg>`,
+ sprout:`<svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="40" fill="#e3f2dc"/><path d="M14 66 h56" stroke="#8a6a4a" stroke-width="6" stroke-linecap="round"/><path d="M42 64 v-22" stroke="#2d6e2a" stroke-width="4"/><path d="M42 46 q-18 -2 -20 -18 q18 0 20 18z M42 40 q14 -4 18 -18 q-16 2 -18 18z" fill="#5aa24a" stroke="#2d6e2a" stroke-width="2"/></svg>`,
+ tree:`<svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="40" fill="#e3f2dc"/><path d="M14 72 h56" stroke="#8a6a4a" stroke-width="6" stroke-linecap="round"/><rect x="38" y="44" width="8" height="28" fill="#8a5a33"/><circle cx="42" cy="34" r="20" fill="#3f9a3a" stroke="#2d6e2a" stroke-width="2"/><circle cx="30" cy="42" r="10" fill="#5aa24a"/><circle cx="54" cy="42" r="10" fill="#5aa24a"/></svg>`,
  cone:`<svg viewBox="0 0 120 120" aria-hidden="true"><rect x="18" y="96" width="84" height="12" rx="3" fill="#333"/><path d="M48 18 h24 l26 78 h-76z" fill="#f28c28" stroke="#111" stroke-width="3"/><path d="M40 44 h40 l6 18 h-52z M30 74 h60 l5 14 h-70z" fill="#fff"/></svg>`,
  paper:`<svg viewBox="0 0 120 120" aria-hidden="true"><rect x="22" y="14" width="70" height="92" rx="4" fill="#fff" stroke="#111" stroke-width="3"/><path d="M34 34 h46 M34 48 h46 M34 62 h46 M34 76 h30" stroke="#8aa0c0" stroke-width="3"/><path d="M66 96 l4 -12 l30 -30 l8 8 l-30 30z" fill="#ffd84d" stroke="#111" stroke-width="2.5"/></svg>`};
 
@@ -177,12 +199,19 @@ function grade(g){
    <p class="lead">${esc(u.lead2)}</p>
    <div class="doms">${Object.keys(DOM).map(k=>{const p=P[k],lab=`<span class="tag ${p.s}">${esc(u.tag[p.s])}</span>`;
      const inner=`${ICON[k]}<b>${DOM[k].name}${alt(k)}</b>${lab}`;
-     return p.s==='ready'?`<a class="dom" href="${p.href}">${inner}</a>`:`<button class="dom dim" data-h="${g.id}-${k}">${inner}</button>`}).join('')}</div>`;
+     return p.s==='ready'&&!p.choose?`<a class="dom" href="${p.href}">${inner}</a>`:`<button class="dom${p.choose?'':' dim'}" data-h="${g.id}-${k}">${inner}</button>`}).join('')}</div>`;
   bind();window.scrollTo(0,0);
 }
 function detail(g,k){
   const u=U(),p=PLAN[g.id][k],D=DOM[k];document.title=D.name+' · '+g.name;
   let body;
+  if(p.choose){tipKey='grade';const v=UI2[lang()]||UI2.en;
+    $('view').innerHTML=`<button class="back" data-h="${g.id}">${BK()} ${esc(u.backTo)} ${esc(g.name)}</button><h2>${esc(g.name)}: ${D.name}${alt(k)}</h2>
+     <h3 class="cq">${esc(v.chooseQ)}</h3><div class="choices">
+      <a class="choice" href="${p.choose.starter}">${ICON.sprout}<b>Starter Speaking</b><span>${esc(v.starterD)}</span><span class="go2">${esc(u.start)} ${FW()}</span></a>
+      <a class="choice" href="${p.choose.full}">${ICON.tree}<b>Full Speaking</b><span>${esc(v.fullD)}</span><span class="go2">${esc(u.start)} ${FW()}</span></a></div>
+     <p class="note">${esc(v.notSure)}</p>`;
+    bind();window.scrollTo(0,0);return}
   if(p.s==='ready'){tipKey='grade';body=`${ICON[k]}<div><h3>${D.name}</h3><p>${esc(u.what[k])}</p><a class="go" href="${p.href}">${esc(u.start)} ${FW()}</a></div>`}
   else if(p.s==='paper'){tipKey='paper';body=`${ICON.paper}<div><h3>${esc(u.paperH)}</h3><p>${esc(u.paperP)}</p><p><b>${esc(u.ideaH)}</b> ${esc(u.ideaP)}</p></div>`}
   else{tipKey='soon';body=`${ICON.cone}<div><h3>${D.name}: ${esc(u.soonH)}</h3><p>${esc(u.soonP)}</p>${p.note?`<p>${esc(u.note45)}</p>`:''}<p>${esc(u.what[k])}</p></div>`}

@@ -33,9 +33,9 @@ header{flex-wrap:wrap}
 main{flex:1;padding:14px 16px 18px;display:flex}
 .panel{flex:1;border:3px solid var(--navy);padding:16px 20px;display:flex;flex-direction:column}
 .panel h2{margin:0;font-size:22px}
-button.std{font:700 18px Arial;padding:10px 20px;border:2px solid var(--navy);background:#fff;color:var(--navy);border-radius:6px;cursor:pointer;min-height:48px}
-button.std.fill{background:var(--navy);color:#fff}
-button.std:disabled{opacity:.35;cursor:default}
+.std{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;font:700 18px Arial;padding:10px 20px;border:2px solid var(--navy);background:#fff;color:var(--navy);border-radius:6px;cursor:pointer;min-height:48px}
+.std.fill{background:var(--navy);color:#fff}
+.std:disabled{opacity:.35;cursor:default}
 .center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px}
 </style>
 </head>
@@ -343,7 +343,7 @@ function rIntro(p){
   const t="You will take a Speaking test in English. First, you will learn how to take the Speaking test. Find the Next button at the top. When you can go to the next screen, the Next button turns from off to on. Now, select Next.";
   p.innerHTML=`<div style="display:flex;gap:16px;align-items:center"><h2>Speaking Practice</h2><button class="std" id="pl">▶ Play</button></div><div style="flex:1"></div>
    <div style="border:3px solid #a3262a;padding:12px 16px;font-weight:700;line-height:2">You will take a Speaking test in English. First, you will learn how to take the Speaking test.<br>Find the <b>Next</b> button <span style="border:1px solid #888;padding:0 8px">→</span> at the top.<br>When you can go to the next screen, the Next button turns from off <span style="border:1px solid #888;padding:0 8px">→</span> to on <span style="background:${N};color:#fff;padding:0 8px">→</span>.<br>Now, select <b>Next</b>.</div><div style="flex:1"></div>`;
-  const pl=()=>{const id=runId;speak(t,'g',()=>{if(id===runId)setNext(true)})};$('pl').onclick=pl;setTimeout(pl,300);
+  const pl=()=>{const id=runId;speak(t,'g',()=>{if(id===runId)setNext(true)})};$('pl').onclick=pl;(r0=>setTimeout(()=>{if(r0===runId)pl()},300))(runId);
 }
 function picHTML(k){return IMGS[k]?`<img src="${IMGS[k]}" alt="">`:PICS[k]}
 function rItem(p,sc){
@@ -365,7 +365,7 @@ function rItem(p,sc){
     step()};
   $('pl').onclick=play;
   if(sc.lines[0].show)$('words').innerHTML=sc.lines[0].show;
-  if(had)setNext(true);else setTimeout(play,300);
+  if(had)setNext(true);else (r0=>setTimeout(()=>{if(r0===runId)play()},300))(runId);
 
   async function doRec(){
     const b=$('rec');if(b.classList.contains('stop')){active&&active.stop();return}
