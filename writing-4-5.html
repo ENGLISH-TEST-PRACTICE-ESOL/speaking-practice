@@ -278,7 +278,22 @@ let cur=0,runId=0,ans={},checked={};
 /* ---------- speech ---------- */
 let VG=null;
 function pickVoice(){const vs=(window.speechSynthesis?speechSynthesis.getVoices():[]).filter(v=>/^en[-_]US/i.test(v.lang));VG=vs.find(v=>/female|Samantha|Jenny|Aria|Zira|Google US English/i.test(v.name))||vs[0]||null}
-function speak(text,done){
+/* ---------- natural recorded voices (audio/ folder), device voice as backup ---------- */
+const AUD=new Audio();AUD.preload='auto';
+function hkey(s){let h=5381;for(let i=0;i<s.length;i++){h=(Math.imul(h,33)^s.charCodeAt(i))>>>0}return h.toString(16)}
+function stopAudio(){AUD.onended=AUD.onerror=null;try{AUD.pause()}catch(e){}}
+document.addEventListener('pointerdown',()=>{try{AUD.src='audio/silence.mp3';AUD.play().catch(()=>{})}catch(e){}},{once:true});
+function playFile(vid,text,fallback,done){
+  stopAudio();try{speechSynthesis.cancel()}catch(e){}
+  if(!text){fallback();return}
+  if(window.__log)window.__log.push([vid,text]);
+  let fin=false;const bail=()=>{if(fin)return;fin=true;AUD.onended=AUD.onerror=null;fallback()};
+  AUD.onended=()=>{if(fin)return;fin=true;AUD.onended=AUD.onerror=null;done&&done()};
+  AUD.onerror=bail;
+  try{AUD.src='audio/'+hkey(vid+'|'+text)+'.mp3';AUD.defaultPlaybackRate=AUD.playbackRate=(S.rate||.85)/.85;const pr=AUD.play();if(pr&&pr.catch)pr.catch(bail)}catch(e){bail()}
+}
+function speak(text,done){playFile('guide',text,()=>ttsSpeak(text,done),done)}
+function ttsSpeak(text,done){
   try{speechSynthesis.cancel();if(!VG)pickVoice();const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=S.rate;if(VG)u.voice=VG;
     let fin=false;const end=()=>{if(!fin){fin=true;done&&done()}};u.onend=end;u.onerror=end;speechSynthesis.speak(u);
   }catch(e){setTimeout(()=>done&&done(),800)}
@@ -288,7 +303,7 @@ function closeModal(){$('modal').classList.remove('show')}
 
 /* ---------- navigation ---------- */
 function setNext(on){$('next').disabled=!(on||S.skip);$('next').classList.toggle('on',!!on)}
-function go(i){runId++;try{speechSynthesis.cancel()}catch(e){}saveAns();cur=Math.max(0,Math.min(SCREENS.length-1,i));render()}
+function go(i){runId++;stopAudio();try{speechSynthesis.cancel()}catch(e){}saveAns();cur=Math.max(0,Math.min(SCREENS.length-1,i));render()}
 function saveAns(){const ta=$('ta');if(ta)ans[ta.dataset.id]=ta.value}
 $('next').onclick=()=>go(cur+1);$('back').onclick=()=>go(cur-1);
 function render(){
@@ -356,7 +371,7 @@ function rW(p,sc){
   if($('chk'))$('chk').onclick=()=>showFeedback(sc,ta.value);
 }
 function showFeedback(sc,text){
-  runId++;try{speechSynthesis.cancel()}catch(e){}if($('pl'))$('pl').disabled=false;document.querySelectorAll('.tab').forEach(b=>b.disabled=false);document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));
+  runId++;stopAudio();try{speechSynthesis.cancel()}catch(e){}if($('pl'))$('pl').disabled=false;document.querySelectorAll('.tab').forEach(b=>b.disabled=false);document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));
   const r=analyze(text,sc.fb),good=r.items.filter(i=>i.ok),tries=r.items.filter(i=>!i.ok);
   const head=tries.length===0?'Super writing!':tries.length<=2?'Good work!':'Nice start! Keep going.';
   const S3=FB[sc.fb].samples,names=['Sample 1: Just starting','Sample 2: Getting there','Sample 3: Strong'];

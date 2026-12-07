@@ -221,7 +221,7 @@ const YL={ /* young listening lesson: Grade 1 and Grades 2-3 */
 const SETS={
  L1:{dom:'Listening',grade:'Grade 1',lesson:YL,test:[
   {spk:['teacher'],pic:'classroom',choices:[{i:'box',t:'box'},{i:'bag',t:'bag'},{i:'desk',t:'desk'}],a:0,audio:[{w:'teacher',s:"Class, please put your pencils in the box."},{w:'n',s:"Where do the pencils go?"}]},
-  {spk:['boy'],pic:'cold',choices:[{i:'hat',t:'hat'},{i:'coat',t:'coat'},{i:'shoes',t:'shoes'}],a:1,audio:[{w:'boy',s:"Brr! I am cold. I will put on my coat."},{w:'n',s:"What will the boy put on?"}]},
+  {spk:['boy'],pic:'cold',choices:[{i:'hat',t:'hat'},{i:'coat',t:'coat'},{i:'shoes',t:'shoes'}],a:1,audio:[{w:'boy',s:"I am so cold! I will put on my coat."},{w:'n',s:"What will the boy put on?"}]},
   {spk:['teacher'],pic:'sky',choices:[{i:'day',t:'day'},{i:'night',t:'night'},{i:'rain',t:'rain'}],a:0,audio:[{w:'teacher',s:"Look outside. The sun is up, and the sky is blue. It is daytime."},{w:'n',s:"Which picture shows the sky right now?"}]},
   {spk:['girl'],pic:'table',choices:[{i:'a2',t:'2 apples'},{i:'a3',t:'3 apples'},{i:'a4',t:'4 apples'}],a:1,audio:[{w:'girl',s:"I have two apples. My friend gives me one more apple."},{w:'n',s:"How many apples does she have now?"}]},
   {spk:['girl','boy'],pic:'playground',choices:[{i:'slide',t:'slide'},{i:'swing',t:'swing'},{i:'ball',t:'ball'}],a:0,audio:[{w:'girl',s:"What do you want to do at recess?"},{w:'boy',s:"I want to go down the slide!"},{w:'n',s:"What will the boy do at recess?"}]},
@@ -337,7 +337,22 @@ let VG=null,VS=null;
 function pickVoices(){const vs=(window.speechSynthesis?speechSynthesis.getVoices():[]).filter(v=>/^en[-_]US/i.test(v.lang));
   VG=vs.find(v=>/female|Samantha|Jenny|Aria|Zira|Google US English/i.test(v.name))||vs[0]||null;
   VS=vs.find(v=>v!==VG&&/Guy|David|Mark|Alex|Male/i.test(v.name))||vs.find(v=>v!==VG)||VG}
-function speak(text,who,done){
+/* ---------- natural recorded voices (audio/ folder), device voice as backup ---------- */
+const AUD=new Audio();AUD.preload='auto';
+function hkey(s){let h=5381;for(let i=0;i<s.length;i++){h=(Math.imul(h,33)^s.charCodeAt(i))>>>0}return h.toString(16)}
+function stopAudio(){AUD.onended=AUD.onerror=null;try{AUD.pause()}catch(e){}}
+document.addEventListener('pointerdown',()=>{try{AUD.src='audio/silence.mp3';AUD.play().catch(()=>{})}catch(e){}},{once:true});
+function playFile(vid,text,fallback,done){
+  stopAudio();try{speechSynthesis.cancel()}catch(e){}
+  if(!text){fallback();return}
+  if(window.__log)window.__log.push([vid,text]);
+  let fin=false;const bail=()=>{if(fin)return;fin=true;AUD.onended=AUD.onerror=null;fallback()};
+  AUD.onended=()=>{if(fin)return;fin=true;AUD.onended=AUD.onerror=null;done&&done()};
+  AUD.onerror=bail;
+  try{AUD.src='audio/'+hkey(vid+'|'+text)+'.mp3';AUD.defaultPlaybackRate=AUD.playbackRate=(S.rate||.85)/.85;const pr=AUD.play();if(pr&&pr.catch)pr.catch(bail)}catch(e){bail()}
+}
+function speak(text,who,done){playFile(who||'guide',text,()=>ttsSpeak(text,who,done),done)}
+function ttsSpeak(text,who,done){
   try{speechSynthesis.cancel();if(!VG)pickVoices();const u=new SpeechSynthesisUtterance(text);u.lang='en-US';
     const sp=SPK[who];u.rate=S.rate;if(sp){u.voice=(sp.voice==='s'?VS:VG)||null;u.pitch=sp.pitch}else{if(VG)u.voice=VG}
     let fin=false;const end=()=>{if(!fin){fin=true;done&&done()}};u.onend=end;u.onerror=end;speechSynthesis.speak(u);
@@ -348,7 +363,7 @@ function closeModal(){$('modal').classList.remove('show')}
 
 /* ---------- navigation ---------- */
 function setNext(on){$('next').disabled=!(on||S.skip);$('next').classList.toggle('on',!!on)}
-function go(i){runId++;try{speechSynthesis.cancel()}catch(e){}cur=Math.max(0,Math.min(SCREENS.length-1,i));render()}
+function go(i){runId++;stopAudio();try{speechSynthesis.cancel()}catch(e){}cur=Math.max(0,Math.min(SCREENS.length-1,i));render()}
 $('next').onclick=()=>go(cur+1);$('back').onclick=()=>go(cur-1);
 function render(){
   const sc=SCREENS[cur],p=$('panel');

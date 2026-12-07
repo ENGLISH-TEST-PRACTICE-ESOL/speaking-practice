@@ -295,7 +295,22 @@ let VG=null,VS=null;
 function pickVoices(){const vs=(window.speechSynthesis?speechSynthesis.getVoices():[]).filter(v=>/^en[-_]US/i.test(v.lang));
   VG=vs.find(v=>/female|Samantha|Jenny|Aria|Zira|Google US English/i.test(v.name))||vs[0]||null;
   VS=vs.find(v=>v!==VG&&/Guy|David|Mark|Alex|Male/i.test(v.name))||vs.find(v=>v!==VG)||VG}
-function speak(text,who,done){
+/* ---------- natural recorded voices (audio/ folder), device voice as backup ---------- */
+const AUD=new Audio();AUD.preload='auto';
+function hkey(s){let h=5381;for(let i=0;i<s.length;i++){h=(Math.imul(h,33)^s.charCodeAt(i))>>>0}return h.toString(16)}
+function stopAudio(){AUD.onended=AUD.onerror=null;try{AUD.pause()}catch(e){}}
+document.addEventListener('pointerdown',()=>{try{AUD.src='audio/silence.mp3';AUD.play().catch(()=>{})}catch(e){}},{once:true});
+function playFile(vid,text,fallback,done){
+  stopAudio();try{speechSynthesis.cancel()}catch(e){}
+  if(!text){fallback();return}
+  if(window.__log)window.__log.push([vid,text]);
+  let fin=false;const bail=()=>{if(fin)return;fin=true;AUD.onended=AUD.onerror=null;fallback()};
+  AUD.onended=()=>{if(fin)return;fin=true;AUD.onended=AUD.onerror=null;done&&done()};
+  AUD.onerror=bail;
+  try{AUD.src='audio/'+hkey(vid+'|'+text)+'.mp3';AUD.defaultPlaybackRate=AUD.playbackRate=(S.rate||.85)/.85;const pr=AUD.play();if(pr&&pr.catch)pr.catch(bail)}catch(e){bail()}
+}
+function speak(text,who,done){playFile(who==='s'?'leo':'guide',text,()=>ttsSpeak(text,who,done),done)}
+function ttsSpeak(text,who,done){
   if(!text){setTimeout(()=>done&&done(),1200);return}
   try{speechSynthesis.cancel();if(!VG)pickVoices();const u=new SpeechSynthesisUtterance(String(text).replace(/\brecord\b/gi,'ree-cord'));u.lang='en-US';u.rate=S.rate*(who==='s'?1.05:1);
     const v=who==='s'?VS:VG;if(v)u.voice=v;u.pitch=who==='s'?(VS===VG?1.6:1.3):1;
@@ -325,7 +340,7 @@ function micError(){modal(`<h3>The microphone is not working.</h3><p>Check that 
 
 /* ---------- navigation ---------- */
 function setNext(on){$('next').disabled=!(on||S.skip);$('next').classList.toggle('on',!!on)}
-function go(i){runId++;try{speechSynthesis.cancel()}catch(e){}if(active)active.stop();cur=Math.max(0,Math.min(SCREENS.length-1,i));render()}
+function go(i){runId++;stopAudio();try{speechSynthesis.cancel()}catch(e){}if(active)active.stop();cur=Math.max(0,Math.min(SCREENS.length-1,i));render()}
 $('next').onclick=()=>go(cur+1);$('back').onclick=()=>go(cur-1);
 
 function render(){
