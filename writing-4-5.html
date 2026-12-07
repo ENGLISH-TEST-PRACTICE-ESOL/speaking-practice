@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Writing Practice (Grades 4-5)</title>
+<style>
+/* VOICE: calm, test-like, encouraging after each answer
+   IDEA: practice copy of the Grades 4-5 online Writing test: picture + tabs on the left, question + text box on the right
+   PICTURE: school-garden scenes in tabs, beside a plain typing box with a small toolbar
+   COLOUR and TYPE: navy #0b2d5b, white panels, grey gutters, red highlight box for the line being read; Arial
+   LAYOUT: header, tool row, two-column panel (stacks on phones), feedback card after Check My Writing */
+:root{--navy:#0b2d5b;--gut:#aeb4c0;--soft:#eef0f3;--red:#a3262a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--gut);color:#111;font:17px/1.45 Arial,Helvetica,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.app{max-width:1150px;margin:0 auto;background:#fff;min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:10px;padding:8px 14px;flex-wrap:wrap}
+header .who b{display:block;font-size:19px}header .who span{font-size:14px}
+header .mid{flex:1;text-align:center;font-weight:800;font-size:21px;color:var(--navy)}
+@media(max-width:640px){header .mid{display:none}header .who{flex:1}}
+.menu{font:700 15px Arial;color:var(--navy);text-decoration:none;border:2px solid var(--navy);border-radius:8px;padding:8px 12px;min-height:44px;display:inline-flex;align-items:center}
+.phelp{font:700 16px Arial;border:0;border-radius:24px;background:#f2b705;color:#111;padding:10px 14px;cursor:pointer;min-height:44px;display:inline-flex;gap:8px;align-items:center;box-shadow:0 2px 0 #b08400}
+.phelp span{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#111;color:#f2b705}
+.bar{background:var(--navy);color:#fff;font-size:14px;padding:4px 14px;display:flex;align-items:center;gap:10px}
+.prog{flex:0 0 180px;height:12px;background:#fff;border-radius:2px;overflow:hidden}.prog i{display:block;height:100%;width:0;background:#4fa3ff}
+.tools{display:flex;gap:8px;padding:8px 14px;border-bottom:1px solid #ccd}
+.nav{width:52px;height:46px;border:0;border-radius:6px;background:var(--soft);font-size:26px;cursor:pointer;color:#333}
+.nav:disabled{opacity:.35;cursor:default}.nav.on{background:var(--navy);color:#fff}
+main{flex:1;padding:12px 14px 18px;display:flex}
+.std{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;font:700 17px Arial;padding:10px 18px;border:2px solid var(--navy);background:#fff;color:var(--navy);border-radius:6px;cursor:pointer;min-height:46px}
+.std.fill{background:var(--navy);color:#fff}
+.std:disabled{opacity:.35;cursor:default}
+button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid #4fa3ff;outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="who"><b>Writing</b><span id="who">Practice Student</span></div>
+  <div class="mid">Writing Practice · Grades 4–5</div>
+  <a class="menu" href="./">← All practice</a>
+  <button class="phelp" id="gear"><span>?</span> Parent Help</button>
+</header>
+<div class="bar"><span id="barTitle">Writing Practice</span><span style="flex:1"></span><span>Progress: <span id="pct">0</span>%</span><div class="prog"><i id="progI"></i></div></div>
+<div class="tools"><button class="nav" id="back" aria-label="Back">←</button><button class="nav" id="next" aria-label="Next" disabled>→</button></div>
+
+<style>
+.panel{flex:1;border:3px solid var(--navy);display:flex;flex-direction:column}
+.full{padding:16px 18px;flex:1;display:flex;flex-direction:column}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);flex:1}
+@media(max-width:760px){.split{grid-template-columns:1fr}}
+.left{padding:12px 14px;border-inline-end:2px solid var(--navy)}
+@media(max-width:760px){.left{border-inline-end:0;border-bottom:2px solid var(--navy)}}
+.right{padding:12px 14px;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:12px;justify-content:space-between;margin-bottom:8px}
+.top h2{margin:0;font-size:19px}
+.say{min-height:52px;margin-bottom:8px;font-weight:700}
+.say:not(:empty){border:3px solid var(--red);padding:6px 8px}
+.hl{outline:3px solid #111;outline-offset:2px}
+.cap{font-size:15px;margin:4px 0}
+.picbox svg{width:100%;height:auto;display:block;border:1px solid #ccd}
+.tabs{display:flex;gap:2px;margin-top:6px;flex-wrap:wrap}
+.tab{font:600 15px Arial;padding:7px 14px;border:2px solid #555;border-bottom:0;border-radius:10px 10px 0 0;background:#f4f4f4;cursor:pointer;min-height:38px}
+.tab[aria-selected=true]{background:#fff;font-weight:800;border-color:#111}
+.tab:disabled{cursor:default;opacity:.7}
+.tabpanel{border:2px solid #111;padding:6px}
+.tabpanel .lbl{text-align:center;font-weight:700;font-size:14px;margin-top:4px}
+.starter{margin-top:8px;border:1px solid #999;padding:8px 10px;font-size:15px;background:#fff}
+.qrow{display:flex;gap:10px;align-items:flex-start;padding:6px 4px}
+.qnum{flex:none;width:32px;height:32px;border:2px solid var(--navy);border-radius:6px;display:grid;place-items:center;font-weight:800;color:var(--navy)}
+.qtxt{font-size:15px}
+.tb{display:flex;gap:2px;background:#c9ced8;padding:3px 6px;margin-top:6px}
+.tb button{font:700 13px Arial;border:1px solid #888;background:#fff;border-radius:3px;padding:3px 8px;cursor:pointer;min-height:30px}
+textarea{flex:1;min-height:220px;width:100%;font:16px/1.5 Arial;padding:8px;border:1px solid #999;border-top:0;resize:vertical}
+.wc{font-size:13px;color:#555;text-align:end;margin-top:3px}
+.checkrow{display:flex;justify-content:flex-end;margin-top:8px}
+</style>
+<main><div class="panel" id="panel"></div></main>
+</div>
+
+<style>
+.modal{position:fixed;inset:0;background:#0006;display:none;align-items:center;justify-content:center;padding:14px;z-index:9}
+.modal.show{display:flex}
+.box{background:#fff;border:2px solid #555;max-width:640px;width:100%;padding:20px;max-height:92vh;overflow:auto}
+.box h3{margin:0 0 8px;text-align:center}
+.fb li{margin:6px 0;list-style:none;padding-inline-start:30px;position:relative}
+.fb li::before{position:absolute;inset-inline-start:0;top:0;font-weight:800}
+.fb li.ok::before{content:"✓";color:#1e7a3a}.fb li.try::before{content:"→";color:#a36a00}
+.fb ul{padding:0;margin:6px 0 12px}
+.stat{text-align:center;font-size:15px;color:#444;margin:0 0 8px}
+.samples{display:grid;gap:8px}
+.samp{border:2px solid #ccd;border-radius:8px;padding:10px 12px;text-align:start;font:15px/1.45 Arial;background:#fff;cursor:pointer}
+.samp b{display:block;font-size:14px;color:var(--navy);margin-bottom:2px}
+.samp.picked{border-color:var(--navy);background:#eef4ff}
+.pickmsg{margin-top:8px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.chip{font:600 15px Arial;padding:7px 11px;border:2px solid var(--navy);border-radius:20px;background:#fff;color:var(--navy);cursor:pointer;min-height:38px}
+.chip.on{background:var(--navy);color:#fff}
+.langs{border:2px solid #f2b705;background:#fff8e0;border-radius:12px;padding:10px 12px;max-width:640px}
+.hbox{text-align:start}.hbox h3{text-align:center}.hbox ol{padding-inline-start:22px}.hbox li{margin-bottom:6px}
+.tipbox{background:#fff8e0;border-inline-start:5px solid #f2b705;padding:10px 12px;margin:10px 0;border-radius:6px}
+.set label{display:flex;gap:10px;align-items:center;margin:8px 0}.set input[type=checkbox]{width:22px;height:22px}
+.set select{font:16px Arial;padding:6px}
+</style>
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="box" id="mbox"></div></div>
+
+<script>
+{
+const N='#0b2d5b';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- drawings ---------- */
+const kid=(x,y,shirt,hair,skin='#e9c29f',arm='down')=>{
+  const arms=arm==='up'?`<path d="M${x-11} ${y-60} l-14 -22 M${x+11} ${y-60} l14 -22"/>`:arm==='out'?`<path d="M${x-11} ${y-60} l-18 8 M${x+11} ${y-60} l22 -6"/>`:`<path d="M${x-11} ${y-60} l-8 24 M${x+11} ${y-60} l8 24"/>`;
+  return `<g stroke="#111" stroke-width="2.5" stroke-linecap="round"><path d="M${x-6} ${y-30} v30 M${x+6} ${y-30} v30"/>${arms}<rect x="${x-11}" y="${y-64}" width="22" height="36" rx="6" fill="${shirt}"/><circle cx="${x}" cy="${y-78}" r="13" fill="${skin}"/><path d="M${x-13} ${y-80} q2 -14 13 -14 q11 0 13 14 q-6 -6 -13 -5 q-8 0 -13 5z" fill="${hair}"/></g>`};
+const sun=(x,y,r=22)=>`<g stroke="#c99a00" stroke-width="3"><circle cx="${x}" cy="${y}" r="${r}" fill="#ffd84d"/>${[...Array(8)].map((_,i)=>{const a=i*Math.PI/4;return`<line x1="${x+Math.cos(a)*(r+5)}" y1="${y+Math.sin(a)*(r+5)}" x2="${x+Math.cos(a)*(r+14)}" y2="${y+Math.sin(a)*(r+14)}"/>`}).join('')}</g>`;
+const tree=(x,y)=>`<rect x="${x-7}" y="${y-60}" width="14" height="60" fill="#8a5a33" stroke="#111" stroke-width="2"/><circle cx="${x}" cy="${y-80}" r="34" fill="#5aa24a" stroke="#111" stroke-width="2"/>`;
+const pot=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M-34 -50 h68 l-8 50 h-52z" fill="#c8683f" stroke="#111" stroke-width="3"/><rect x="-38" y="-58" width="76" height="12" rx="3" fill="#d77a4f" stroke="#111" stroke-width="3"/></g>`;
+const soil=(x,y,s=1)=>`<ellipse cx="${x}" cy="${y-56*s}" rx="${32*s}" ry="${6*s}" fill="#5b3a22" stroke="#111" stroke-width="2"/>`;
+const sprout=(x,y,h,c='#3f9a3a',droop=false)=>droop?`<g stroke="${c}" stroke-width="4" fill="none"><path d="M${x} ${y} q2 ${-h*.6} ${-10} ${-h}"/></g><ellipse cx="${x-14}" cy="${y-h+4}" rx="10" ry="5" fill="${c}" stroke="#111" stroke-width="1.5" transform="rotate(30 ${x-14} ${y-h+4})"/>`:`<g stroke="#2d6e2a" stroke-width="4" fill="none"><path d="M${x} ${y} v${-h}"/></g>${[.35,.6,.85].map((f,i)=>`<ellipse cx="${x+(i%2?16:-16)}" cy="${y-h*f}" rx="16" ry="7" fill="${c}" stroke="#111" stroke-width="1.5" transform="rotate(${i%2?-25:25} ${x+(i%2?16:-16)} ${y-h*f})"/>`).join('')}`;
+const can=(x,y)=>`<g stroke="#111" stroke-width="3"><rect x="${x}" y="${y}" width="56" height="40" rx="6" fill="#7fb2e5"/><path d="M${x+56} ${y+12} l34 -18" stroke-width="6"/><path d="M${x+6} ${y} q22 -24 44 0" fill="none"/></g><path d="M${x+92} ${y-6} q6 20 2 46 M${x+100} ${y-4} q8 22 4 48" stroke="#3d7be5" stroke-width="3" stroke-dasharray="5 5" fill="none"/>`;
+const V='viewBox="0 0 480 300" xmlns="http://www.w3.org/2000/svg"';
+const PICS={
+ garden:`<svg ${V}><rect width="480" height="300" fill="#cfe8fb"/><rect y="170" width="480" height="130" fill="#a8d68a"/>${sun(420,50)}<rect x="40" y="200" width="180" height="40" fill="#8a5a33" stroke="#111" stroke-width="2"/><rect x="260" y="210" width="180" height="40" fill="#8a5a33" stroke="#111" stroke-width="2"/>${[70,110,150,190].map(x=>sprout(x,202,40)).join('')}${[300,350,400].map(x=>sprout(x,212,30)).join('')}${kid(150,290,'#e5533d','#1c1c1c','#8d5a3b','out')}${can(170,196)}${kid(330,290,'#ffd84d','#3b2416','#e9c29f','down')}</svg>`,
+ read:`<svg ${V}><rect width="480" height="300" fill="#efe7da"/><rect y="240" width="480" height="60" fill="#c9a77d"/><rect x="30" y="50" width="150" height="160" fill="#8a5a33" stroke="#111" stroke-width="2"/>${[0,1,2].map(r=>[...Array(6)].map((_,i)=>`<rect x="${38+i*23}" y="${58+r*50+(i%2)*4}" width="18" height="${42-(i%2)*4}" fill="${['#e5533d','#3d7be5','#ffd84d','#2f9e6a','#7d4ad1'][(i+r)%5]}" stroke="#111" stroke-width="1.5"/>`).join('')).join('')}<ellipse cx="320" cy="250" rx="90" ry="36" fill="#7d4ad1" stroke="#111" stroke-width="2"/>${kid(320,250,'#2f9e6a','#1c1c1c','#c98e62','out')}<path d="M296 176 q24 -12 48 0 v-26 q-24 -12 -48 0z" fill="#fff" stroke="#111" stroke-width="2"/><line x1="320" y1="176" x2="320" y2="150" stroke="#111" stroke-width="2"/></svg>`,
+ bike:`<svg ${V}><rect width="480" height="300" fill="#cfe8fb"/><rect y="200" width="480" height="100" fill="#a8d68a"/><path d="M0 250 q240 -30 480 0 v50 h-480z" fill="#cfc6b4"/>${tree(70,210)}${sun(410,50)}<g stroke="#111" stroke-width="4" fill="none"><circle cx="200" cy="250" r="34"/><circle cx="310" cy="250" r="34"/><path d="M200 250 l40 -50 h50 l20 50 M240 200 l20 50 l50 -50 M290 200 l-6 -18 h18"/></g><g transform="translate(262 200)">${kid(0,0,'#e5533d','#3b2416','#e9c29f','out')}</g></svg>`,
+ s1:`<svg ${V}><rect width="480" height="300" fill="#f3efe6"/><rect y="250" width="480" height="50" fill="#d9c7a6"/>${pot(300,252,1.4)}<g transform="rotate(-30 160 150)"><rect x="110" y="110" width="90" height="110" rx="8" fill="#e7d3a8" stroke="#111" stroke-width="3"/><text x="155" y="170" font-size="20" font-family="Arial" font-weight="700" text-anchor="middle">SOIL</text></g><path d="M215 145 q40 10 60 26" stroke="#5b3a22" stroke-width="10" stroke-dasharray="4 6" fill="none"/>${soil(300,252,1.4)}</svg>`,
+ s2:`<svg ${V}><rect width="480" height="300" fill="#f3efe6"/><rect y="250" width="480" height="50" fill="#d9c7a6"/>${pot(240,252,1.4)}${soil(240,252,1.4)}<ellipse cx="240" cy="174" rx="10" ry="4" fill="#2b1a0e"/><path d="M250 80 q14 -6 22 4 q-4 26 -24 28 q-10 -8 2 -32z" fill="#e9c29f" stroke="#111" stroke-width="2.5"/><ellipse cx="244" cy="140" rx="5" ry="7" fill="#c9a04a" stroke="#111" stroke-width="1.5"/><path d="M244 150 v16" stroke="#888" stroke-dasharray="3 3"/><rect x="330" y="150" width="70" height="90" rx="4" fill="#fff" stroke="#111" stroke-width="2.5"/>${sprout(365,215,40)}<text x="365" y="232" font-size="14" font-family="Arial" font-weight="700" text-anchor="middle">SEEDS</text></svg>`,
+ s3:`<svg ${V}><rect width="480" height="300" fill="#f3efe6"/><rect y="250" width="480" height="50" fill="#d9c7a6"/>${pot(320,252,1.4)}${soil(320,252,1.4)}${can(150,100)}<path d="M300 172 q20 -6 40 0" stroke="#3d7be5" stroke-width="3" fill="none"/></svg>`,
+ s4:`<svg ${V}><rect width="480" height="300" fill="#f3efe6"/><rect x="140" y="20" width="220" height="190" fill="#cfe8fb" stroke="#111" stroke-width="4"/><path d="M250 20 v190 M140 115 h220" stroke="#111" stroke-width="3"/>${sun(195,70)}<rect x="120" y="210" width="260" height="14" fill="#b07a4a" stroke="#111" stroke-width="2"/>${pot(250,210,1)}${soil(250,210,1)}${sprout(250,154,40)}</svg>`,
+ win:`<svg ${V}><rect width="480" height="300" fill="#f3efe6"/><rect x="60" y="20" width="200" height="200" fill="#cfe8fb" stroke="#111" stroke-width="4"/><path d="M160 20 v200 M60 120 h200" stroke="#111" stroke-width="3"/>${sun(110,70)}<polygon points="260,40 420,150 420,260 260,220" fill="#fff6a8" opacity=".6"/><rect x="40" y="220" width="420" height="14" fill="#b07a4a" stroke="#111" stroke-width="2"/>${pot(340,220,1.1)}${soil(340,220,1.1)}${sprout(340,158,130)}<text x="400" y="290" font-size="18" font-family="Arial" font-weight="700" text-anchor="middle">tall, green</text></svg>`,
+ closet:`<svg ${V}><rect width="480" height="300" fill="#2b2b3a"/><rect x="60" y="20" width="360" height="260" fill="#1b1b26" stroke="#000" stroke-width="4"/><rect x="380" y="20" width="80" height="260" fill="#5a4a3a" stroke="#000" stroke-width="3"/><circle cx="395" cy="150" r="6" fill="#ccc"/><rect x="80" y="240" width="280" height="14" fill="#4a3a2a"/>${pot(220,240,1.1)}${soil(220,240,1.1)}${sprout(220,178,40,'#d9c84a',true)}<text x="220" y="290" font-size="18" font-family="Arial" font-weight="700" fill="#fff" text-anchor="middle">small, yellow</text></svg>`,
+ gardenC:`<svg ${V}><rect width="480" height="300" fill="#cfe8fb"/><rect y="170" width="480" height="130" fill="#a8d68a"/>${sun(60,50)}<rect x="60" y="200" width="360" height="50" fill="#8a5a33" stroke="#111" stroke-width="2"/>${[100,170,240,310,380].map((x,i)=>sprout(x,202,i%2?60:46)+`<circle cx="${x+10}" cy="${170-(i%2)*14}" r="8" fill="#e5533d" stroke="#111" stroke-width="1.5"/>`).join('')}${kid(440,290,'#2f9e6a','#3b2416','#c98e62','out')}</svg>`,
+ play:`<svg ${V}><rect width="480" height="300" fill="#cfe8fb"/><rect y="200" width="480" height="100" fill="#e6d4a8"/>${sun(420,50)}<g stroke="#111" stroke-width="4" fill="none"><path d="M40 260 l60 -150 M160 260 l-60 -150 M30 110 h150"/><path d="M80 110 v90 M120 110 v90"/></g><rect x="70" y="200" width="60" height="10" fill="#e5533d" stroke="#111" stroke-width="2"/><path d="M240 260 v-120 h40 v120 M280 140 q90 20 130 120" stroke="#111" stroke-width="4" fill="none"/><path d="M286 148 q84 22 120 112" stroke="#3d7be5" stroke-width="10" fill="none"/><path d="M240 140 h40 M240 170 h40 M240 200 h40 M240 230 h40" stroke="#111" stroke-width="3"/>${kid(350,290,'#ffd84d','#1c1c1c','#8d5a3b','up')}</svg>`
+};
+
+/* ---------- the practice (edit freely) ---------- */
+const SCREENS=[
+ {k:'name'},{k:'intro'},
+ {k:'big',pic:'garden',cap:'This picture shows a school garden. Select Next to learn more.',lines:[
+   {say:"First, there is a screen with a big picture. You will write about the topic on the screen."},
+   {say:"Then, you will select Play. Now listen."},
+   {say:"This picture shows a school garden. Select Next to learn more.",clear:true}]},
+ {k:'w',n:1,practice:true,id:'p1',cap:'The students are working in the school garden.',tabs:[{pic:'garden'}],starter:'A boy is . . .',q:'What is happening in the picture? Write 1 sentence.',lines:[
+   {say:"The information will help you write. You can hear about the picture and read along.",hl:'pic'},
+   {say:"The students are working in the school garden.",clear:true},
+   {say:"There is a sentence starter under the picture. You can use it to begin your answer.",hl:'starter'},
+   {say:"The directions tell you what to write. They say: What is happening in the picture? Write 1 sentence.",hl:'q'},
+   {say:"There is a text box to write your answer.",hl:'box'},
+   {say:"Now it's your turn. What is happening in the picture? Write 1 sentence. When you are finished writing, select Next."}]},
+ {k:'w',n:2,practice:true,id:'p2',tabs:[{l:'Reading',pic:'read',lbl:'Read books'},{l:'Biking',pic:'bike',lbl:'Ride bikes'}],q:'What do you like to do after school? Write 2 sentences.',lines:[
+   {say:"Good! Now, practice again."},
+   {say:"This screen has tabs. Some parts of the test may have tabs.",hl:'tabs'},
+   {say:"On this screen, the first tab is about reading.",tab:0},
+   {say:"The second tab is about riding bikes.",tab:1},
+   {say:"After the audio finishes, you can select any tab again."},
+   {say:"When you write, use the information on the screen and follow the directions."},
+   {say:"Now it's your turn. Practice selecting each tab. Then, practice writing again. What do you like to do after school? Write 2 sentences. When you are finished writing, select Next."}]},
+ {k:'ready'},
+ {k:'w',n:3,id:'t1',fb:'seq',cap:'The class is growing plants for the school garden.',tabs:[{l:'Step 1',pic:'s1',lbl:'Fill a pot with soil'},{l:'Step 2',pic:'s2',lbl:'Plant a seed'},{l:'Step 3',pic:'s3',lbl:'Water the seed'},{l:'Step 4',pic:'s4',lbl:'Put it in the sun'}],starter:'First, the students . . .',q:'Explain how the students planted their seeds. Use first, next, then, and finally. Write 4 or more sentences.',lines:[
+   {say:"The class is growing plants for the school garden. Look at each tab to see the steps."},
+   {say:"First, they fill a pot with soil.",tab:0},
+   {say:"Next, they make a small hole and drop a seed inside.",tab:1},
+   {say:"Then, they water the seed.",tab:2},
+   {say:"Finally, they put the pot by a sunny window.",tab:3},
+   {say:"Explain how the students planted their seeds. Use the words first, next, then, and finally. Write 4 sentences or more. When you are finished, select Check My Writing. Then, select Next."}]},
+ {k:'w',n:4,id:'t2',fb:'cause',cap:'The class did a science experiment with two plants.',tabs:[{l:'Window',pic:'win',lbl:'By the sunny window'},{l:'Closet',pic:'closet',lbl:'In the dark closet'}],starter:'The plant by the window . . .',q:'What happened to each plant? Explain why it happened. Write 3 or more sentences.',lines:[
+   {say:"The class did a science experiment. They put one plant by a sunny window. They put another plant in a dark closet. After two weeks, they looked at the plants."},
+   {say:"The plant by the window is tall and green.",tab:0},
+   {say:"The plant in the closet is small and yellow.",tab:1},
+   {say:"What happened to each plant? Explain why it happened. Write 3 sentences or more. When you are finished, select Check My Writing. Then, select Next."}]},
+ {k:'w',n:5,id:'t3',fb:'opinion',cap:'Your school has money for one new thing.',tabs:[{l:'Garden',pic:'gardenC',lbl:'A bigger school garden'},{l:'Playground',pic:'play',lbl:'New playground equipment'}],starter:'I think the school should . . .',q:'Which one should the school choose? Write your opinion. Give two reasons and an example. Write 5 or more sentences.',lines:[
+   {say:"Your school has money for one new thing."},
+   {say:"The school could build a bigger garden. Students could grow vegetables and learn science outside.",tab:0},
+   {say:"Or, the school could buy new playground equipment, like a slide and swings. Students could play and get exercise.",tab:1},
+   {say:"Which one should the school choose? Write your opinion. Give two reasons and an example. Write 5 sentences or more. When you are finished, select Check My Writing. Then, select Next."}]},
+ {k:'done'}
+];
+const TASKS=SCREENS.filter(s=>s.k==='w');
+
+/* ---------- feedback rules (runs only on this device; nothing is sent) ---------- */
+const FB={
+ seq:{min:4,need:3,links:['first','next','then','after that','finally','last','later','second','third'],topic:['soil','dirt','pot','seed','seeds','hole','water','watered','sun','sunny','sunlight','window','plant','planted','grow','sprout'],
+  samples:["The kids plant a seed. They put water. It grow.","First, the students put soil in a pot. Next, they put a seed in the soil. Then they water it. Finally, the plant grows in the sun.","First, the students fill a small pot with soft soil. Next, they poke a little hole with a finger and drop a seed inside. Then they cover the seed and give it some water. Finally, they put the pot by a sunny window, and after a few days a green sprout pops up!"]},
+ cause:{min:3,need:1,links:['because','so','since','as a result',"that is why","that's why",'so that','but','need','needs'],topic:['window','closet','sun','sunlight','light','dark','tall','green','small','yellow','grow','grew','plant','weak','healthy','strong'],
+  extra:t=>[/window|sun/.test(t)&&/closet|dark/.test(t)?{ok:1,m:'You wrote about both plants.'}:{ok:0,m:'Write about both plants: the plant by the window and the plant in the closet.'}],
+  samples:["The plant in window is big. The other plant is small.","The plant by the window is green and tall. The plant in the closet is yellow and small. This happened because the closet is dark.","After two weeks, the plant by the window is tall and green, but the plant in the closet is short, weak, and yellow. This happened because plants need sunlight to grow. The window plant got lots of light, so it grew strong. The closet was dark, so that plant could not grow well."]},
+ opinion:{min:5,need:2,links:['because','also','another reason','for example','for instance','first','second','finally','in conclusion',"that is why","that's why",'so','one reason'],topic:['garden','playground','vegetables','plants','learn','science','play','exercise','healthy','slide','swings','fun','friends','outside'],
+  extra:t=>[/\b(i think|i believe|in my opinion|should|i choose|i would choose)\b/.test(t)?{ok:1,m:'You told your opinion clearly.'}:{ok:0,m:'Tell your opinion clearly. Start with “I think the school should . . .”'},
+            /for example|for instance|such as/.test(t)?{ok:1,m:'You gave an example.'}:{ok:0,m:'Give an example. Try starting a sentence with “For example, . . .”'}],
+  samples:["I like playground. It is fun.","I think the school should get new playground equipment. It is fun to play with friends. Also, playing is good exercise.","I think our school should build a bigger garden. First, a garden helps us learn science outside. For example, we could measure how fast our tomatoes grow. Another reason is that we could eat healthy vegetables at lunch. A playground is fun, but a garden helps everyone learn and stay healthy. That is why the school should choose a garden."]}
+};
+const has=(t,w)=>new RegExp('(^|[^a-z])'+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'([^a-z]|$)').test(t);
+function analyze(text,kind){
+  const R=FB[kind],t=' '+text.toLowerCase()+' ';
+  const words=(text.match(/[A-Za-z']+/g)||[]).length;
+  const sents=text.split(/(?<=[.!?])\s+/).map(s=>s.trim()).filter(s=>/[A-Za-z]/.test(s));
+  const items=[];
+  items.push(sents.length>=R.min?{ok:1,m:`You wrote ${sents.length} sentences. Great!`}:{ok:0,m:`You wrote ${sents.length} sentence${sents.length===1?'':'s'}. Try to write at least ${R.min}.`});
+  const caps=sents.filter(s=>/^[^A-Za-z]*[A-Z]/.test(s)).length;
+  items.push(caps===sents.length&&sents.length?{ok:1,m:'Every sentence starts with a capital letter.'}:{ok:0,m:'Start every sentence with a capital letter.'});
+  if(/(^|[^a-z'])i([^a-z]|$)/.test(text))items.push({ok:0,m:'When you write about yourself, “I” is always a capital letter.'});
+  items.push(/[.!?]["”')]*\s*$/.test(text.trim())?{ok:1,m:'Your writing ends with an end mark (. ! ?).'}:{ok:0,m:'End every sentence with a period (.), question mark (?) or exclamation point (!).'});
+  const L=R.links.filter(w=>has(t,w));
+  items.push(L.length>=R.need?{ok:1,m:`You used linking words: ${L.slice(0,5).join(', ')}.`}:{ok:0,m:`Use more linking words, like ${R.links.filter(w=>!L.includes(w)).slice(0,4).join(', ')}.`});
+  const T=R.topic.filter(w=>has(t,w));
+  items.push(T.length>=3?{ok:1,m:`You used words about the topic: ${T.slice(0,5).join(', ')}.`}:{ok:0,m:`Use more words from the pictures and tabs, like ${R.topic.filter(w=>!T.includes(w)).slice(0,4).join(', ')}.`});
+  if(R.extra)items.push(...R.extra(t));
+  return {words,sents:sents.length,items};
+}
+
+/* ---------- Parent Help text ---------- */
+const LANGS=[
+ ['en','English'],['es','Español'],['vi','Tiếng Việt'],['ja','日本語'],['ko','한국어'],['pt','Português'],['zh','中文'],['gu','ગુજરાતી'],['ur','اردو']];
+const TX={
+en:{title:"Parent Help",intro:"This is practice for the WIDA ACCESS English speaking test. Your child listens to a question and records an answer. There is no grade. Practice helps your child feel ready.",steps:["Use a computer or tablet with Chrome. Use headphones with a microphone if you have them.","When the browser asks to use the microphone, choose Allow.","Let your child press the buttons. Help only if they are stuck.","Your child should speak in English, in full sentences, and say as much as they can.","On the real test, your child can record only once. Practice pressing Record only when ready."],here:"On this screen",
+ tip:{name:"Type your child's name, then press the blue arrow (Next) at the top.",mic:"Press Record. Have your child count out loud (1, 2, 3…) until three stars light up. Then press Play Recording to check.",listen:"Listen together. When the arrow at the top turns blue, press it.",leo:"Leo is a sample student. Listen to his answer so your child knows how much to say.",rec:"Your child presses Record, answers out loud, then presses Stop. Please don't say the answer for them. Before they press Record, you can ask: “What else can you say?”",done:"All done! Press the button below to hear your child's answers."},
+ opts:"Options",retry:"Let my child try again",help:"Show sentence starters",skip:"Let me skip ahead",speed:"Voice speed",sp:["Slow","Medium","Normal"],listen:"Listen to my child's answers",close:"Close",pick:"Parents: choose your language for help"},
+es:{title:"Ayuda para padres",intro:"Esta es una práctica para la prueba oral de inglés WIDA ACCESS. Su hijo escucha una pregunta y graba una respuesta. No hay calificación. Practicar ayuda a su hijo a sentirse preparado.",steps:["Use una computadora o tableta con Chrome. Si tiene audífonos con micrófono, úselos.","Cuando el navegador pida usar el micrófono, elija Allow (Permitir).","Deje que su hijo presione los botones. Ayude solo si se queda atascado.","Su hijo debe hablar en inglés, con oraciones completas, y decir todo lo que pueda.","En la prueba real, su hijo solo puede grabar una vez. Practiquen presionar Record solo cuando esté listo."],here:"En esta pantalla",
+ tip:{name:"Escriba el nombre de su hijo y luego presione la flecha azul (Next) arriba.",mic:"Presione Record. Pida a su hijo que cuente en voz alta (1, 2, 3…) hasta que se enciendan tres estrellas. Luego presione Play Recording para escuchar.",listen:"Escuchen juntos. Cuando la flecha de arriba se ponga azul, presiónenla.",leo:"Leo es un estudiante de ejemplo. Escuchen su respuesta para que su hijo sepa cuánto decir.",rec:"Su hijo presiona Record, responde en voz alta y luego presiona Stop. Por favor, no le diga la respuesta. Antes de grabar, puede preguntarle: “What else can you say?” (¿Qué más puedes decir?)",done:"¡Terminado! Presione el botón de abajo para escuchar las respuestas de su hijo."},
+ opts:"Opciones",retry:"Dejar que mi hijo lo intente otra vez",help:"Mostrar inicios de oración",skip:"Permitirme saltar adelante",speed:"Velocidad de la voz",sp:["Lenta","Media","Normal"],listen:"Escuchar las respuestas de mi hijo",close:"Cerrar"},
+vi:{title:"Hướng dẫn cho phụ huynh",intro:"Đây là bài luyện tập cho phần thi Nói tiếng Anh WIDA ACCESS. Con nghe câu hỏi và ghi âm câu trả lời. Bài này không chấm điểm. Luyện tập giúp con tự tin hơn.",steps:["Dùng máy tính hoặc máy tính bảng có Chrome. Nếu có tai nghe có micro, hãy dùng.","Khi trình duyệt hỏi quyền dùng micro, hãy chọn Allow (Cho phép).","Hãy để con tự bấm các nút. Chỉ giúp khi con bị kẹt.","Con nên nói bằng tiếng Anh, nói thành câu đầy đủ và nói càng nhiều càng tốt.","Trong bài thi thật, con chỉ được ghi âm một lần. Hãy tập chỉ bấm Record khi con đã sẵn sàng."],here:"Trên màn hình này",
+ tip:{name:"Nhập tên của con, rồi bấm mũi tên màu xanh (Next) ở phía trên.",mic:"Bấm Record. Cho con đếm to (1, 2, 3…) cho đến khi ba ngôi sao sáng lên. Sau đó bấm Play Recording để nghe lại.",listen:"Cùng nghe với con. Khi mũi tên ở phía trên chuyển sang màu xanh, hãy bấm vào.",leo:"Leo là học sinh mẫu. Hãy nghe câu trả lời của Leo để con biết nên nói dài bao nhiêu.",rec:"Con bấm Record, trả lời thành tiếng, rồi bấm Stop. Xin đừng nói câu trả lời thay con. Trước khi con bấm Record, bạn có thể hỏi: “What else can you say?” (Con còn nói được gì nữa?)",done:"Xong rồi! Bấm nút bên dưới để nghe các câu trả lời của con."},
+ opts:"Tùy chọn",retry:"Cho con làm lại",help:"Hiện câu mẫu gợi ý",skip:"Cho phép tôi bỏ qua",speed:"Tốc độ giọng đọc",sp:["Chậm","Vừa","Bình thường"],listen:"Nghe câu trả lời của con",close:"Đóng"},
+ja:{title:"保護者の方へ",intro:"これは英語のスピーキングテスト「WIDA ACCESS」の練習です。お子さんが質問を聞いて、答えを録音します。点数はつきません。練習すると、本番で落ち着いて取り組めます。",steps:["Chrome が入ったパソコンかタブレットを使ってください。マイク付きヘッドホンがあれば使ってください。","ブラウザがマイクの使用を求めたら、「Allow（許可）」を選んでください。","ボタンはお子さんに押させてください。困っているときだけ手伝ってください。","英語で、文の形で、できるだけたくさん話すように声をかけてください。","本番では録音は一回だけです。準備ができてから Record を押す練習をしましょう。"],here:"この画面では",
+ tip:{name:"お子さんの名前を入力して、上の青い矢印（Next）を押してください。",mic:"Record を押し、星が3つ光るまでお子さんに声に出して数を数えてもらいます（1, 2, 3…）。そのあと Play Recording で確認してください。",listen:"一緒に聞きましょう。上の矢印が青くなったら押してください。",leo:"Leo はお手本の生徒です。どのくらい話せばよいか分かるように、Leo の答えを聞きましょう。",rec:"お子さんが Record を押して声に出して答え、終わったら Stop を押します。答えは教えないでください。Record を押す前に「What else can you say?（ほかに何が言える？）」と聞くのはよいです。",done:"おしまいです！下のボタンを押すと、お子さんの答えを聞けます。"},
+ opts:"設定",retry:"もう一度やり直せるようにする",help:"文の書き出し（ヒント）を表示する",skip:"先に進めるようにする",speed:"声の速さ",sp:["ゆっくり","ふつう","標準"],listen:"子どもの答えを聞く",close:"閉じる"},
+ko:{title:"학부모 도움말",intro:"WIDA ACCESS 영어 말하기 시험 연습입니다. 아이가 질문을 듣고 대답을 녹음합니다. 점수는 없습니다. 연습하면 아이가 시험을 더 자신 있게 볼 수 있습니다.",steps:["크롬(Chrome)이 있는 컴퓨터나 태블릿을 사용하세요. 마이크가 달린 헤드폰이 있으면 사용하세요.","브라우저가 마이크 사용을 물으면 Allow(허용)를 누르세요.","버튼은 아이가 직접 누르게 해 주세요. 막힐 때만 도와주세요.","영어로, 완전한 문장으로, 최대한 많이 말하게 해 주세요.","실제 시험에서는 한 번만 녹음할 수 있습니다. 준비가 되었을 때만 Record를 누르는 연습을 하세요."],here:"이 화면에서는",
+ tip:{name:"아이 이름을 입력하고 위쪽의 파란 화살표(Next)를 누르세요.",mic:"Record를 누르세요. 별 세 개가 켜질 때까지 아이가 소리 내어 숫자를 세게 하세요(1, 2, 3…). 그다음 Play Recording을 눌러 확인하세요.",listen:"함께 들어 주세요. 위쪽 화살표가 파란색으로 바뀌면 누르세요.",leo:"Leo는 예시 학생입니다. 얼마나 말해야 하는지 알 수 있도록 Leo의 대답을 들어 보세요.",rec:"아이가 Record를 누르고 소리 내어 대답한 뒤 Stop을 누릅니다. 답을 대신 말해 주지 마세요. Record를 누르기 전에 “What else can you say?”(또 무슨 말을 할 수 있니?)라고 물어볼 수는 있습니다.",done:"끝났습니다! 아래 버튼을 누르면 아이의 대답을 들을 수 있습니다."},
+ opts:"설정",retry:"다시 해 볼 수 있게 하기",help:"문장 시작 도움말 보이기",skip:"건너뛸 수 있게 하기",speed:"목소리 속도",sp:["느리게","보통","기본"],listen:"아이의 대답 듣기",close:"닫기"},
+pt:{title:"Ajuda para os pais",intro:"Este é um treino para a prova oral de inglês WIDA ACCESS. Seu filho ouve uma pergunta e grava uma resposta. Não vale nota. Treinar ajuda seu filho a se sentir preparado.",steps:["Use um computador ou tablet com o Chrome. Se tiver fones de ouvido com microfone, use-os.","Quando o navegador pedir para usar o microfone, escolha Allow (Permitir).","Deixe seu filho apertar os botões. Ajude só se ele ficar travado.","Seu filho deve falar em inglês, com frases completas, e dizer o máximo que puder.","Na prova de verdade, seu filho só pode gravar uma vez. Treinem apertar Record só quando ele estiver pronto."],here:"Nesta tela",
+ tip:{name:"Digite o nome do seu filho e depois aperte a seta azul (Next) lá em cima.",mic:"Aperte Record. Peça para seu filho contar em voz alta (1, 2, 3…) até as três estrelas acenderem. Depois aperte Play Recording para conferir.",listen:"Escutem juntos. Quando a seta lá em cima ficar azul, apertem.",leo:"Leo é um aluno de exemplo. Escutem a resposta dele para seu filho saber quanto falar.",rec:"Seu filho aperta Record, responde em voz alta e depois aperta Stop. Por favor, não dê a resposta. Antes de ele apertar Record, você pode perguntar: “What else can you say?” (O que mais você pode dizer?)",done:"Terminou! Aperte o botão abaixo para ouvir as respostas do seu filho."},
+ opts:"Opções",retry:"Deixar meu filho tentar de novo",help:"Mostrar começos de frase",skip:"Deixar eu pular para a frente",speed:"Velocidade da voz",sp:["Lenta","Média","Normal"],listen:"Ouvir as respostas do meu filho",close:"Fechar"},
+zh:{title:"家长帮助",intro:"这是 WIDA ACCESS 英语口语考试的练习。孩子听问题，然后录下自己的回答。不打分。多练习能让孩子更有信心。",steps:["请用装有 Chrome 浏览器的电脑或平板。如果有带麦克风的耳机，请戴上。","浏览器询问是否使用麦克风时，请选择 Allow（允许）。","请让孩子自己按按钮。孩子卡住时再帮忙。","请让孩子用英语、用完整的句子回答，尽量多说。","正式考试时只能录一次。请练习准备好以后再按 Record。"],here:"这个页面",
+ tip:{name:"输入孩子的名字，然后按上方的蓝色箭头（Next）。",mic:"按 Record，让孩子大声数数（1、2、3……），直到三颗星都亮起来。然后按 Play Recording 听一听。",listen:"和孩子一起听。上方的箭头变成蓝色后，再按它。",leo:"Leo 是示范学生。听听他的回答，孩子就知道该说多少。",rec:"孩子按 Record，大声回答，然后按 Stop。请不要替孩子说答案。孩子按 Record 之前，您可以问：“What else can you say?”（你还能说什么？）",done:"完成了！按下面的按钮可以听孩子的回答。"},
+ opts:"设置",retry:"让孩子可以重试",help:"显示句子开头提示",skip:"允许我跳过",speed:"语速",sp:["慢","中","正常"],listen:"听孩子的回答",close:"关闭"},
+gu:{title:"માતા-પિતા માટે મદદ",intro:"આ WIDA ACCESS અંગ્રેજી બોલવાની કસોટીની પ્રેક્ટિસ છે. તમારું બાળક પ્રશ્ન સાંભળે છે અને જવાબ રેકોર્ડ કરે છે. કોઈ ગુણ નથી. પ્રેક્ટિસથી બાળક તૈયાર અનુભવે છે.",steps:["Chrome વાળું કમ્પ્યુટર અથવા ટેબ્લેટ વાપરો. માઇક્રોફોનવાળા હેડફોન હોય તો વાપરો.","બ્રાઉઝર માઇક્રોફોન વાપરવાની પરવાનગી માગે ત્યારે Allow પસંદ કરો.","બટન તમારા બાળકને જાતે દબાવવા દો. અટકે ત્યારે જ મદદ કરો.","બાળકે અંગ્રેજીમાં, પૂરા વાક્યોમાં, શક્ય એટલું વધુ બોલવું જોઈએ.","સાચી કસોટીમાં બાળક ફક્ત એક જ વાર રેકોર્ડ કરી શકે છે. તૈયાર હોય ત્યારે જ Record દબાવવાની પ્રેક્ટિસ કરો."],here:"આ સ્ક્રીન પર",
+ tip:{name:"તમારા બાળકનું નામ લખો, પછી ઉપરનું વાદળી તીર (Next) દબાવો.",mic:"Record દબાવો. ત્રણ તારા ચમકે ત્યાં સુધી બાળકને મોટેથી ગણવા કહો (1, 2, 3…). પછી Play Recording દબાવીને સાંભળો.",listen:"સાથે સાંભળો. ઉપરનું તીર વાદળી થાય ત્યારે તેને દબાવો.",leo:"Leo એક નમૂનાનો વિદ્યાર્થી છે. કેટલું બોલવું તે સમજવા માટે તેનો જવાબ સાંભળો.",rec:"બાળક Record દબાવે, મોટેથી જવાબ આપે, પછી Stop દબાવે. કૃપા કરીને જવાબ તમે ન કહો. Record દબાવતાં પહેલાં તમે પૂછી શકો: “What else can you say?” (તું બીજું શું કહી શકે?)",done:"પૂરું થયું! બાળકના જવાબ સાંભળવા નીચેનું બટન દબાવો."},
+ opts:"વિકલ્પો",retry:"બાળકને ફરી પ્રયત્ન કરવા દો",help:"વાક્યની શરૂઆત બતાવો",skip:"મને આગળ જવા દો",speed:"અવાજની ઝડપ",sp:["ધીમી","મધ્યમ","સામાન્ય"],listen:"મારા બાળકના જવાબ સાંભળો",close:"બંધ કરો"},
+ur:{title:"والدین کے لیے مدد",intro:"یہ WIDA ACCESS انگریزی بولنے کے امتحان کی مشق ہے۔ آپ کا بچہ سوال سنتا ہے اور اپنا جواب ریکارڈ کرتا ہے۔ اس کے نمبر نہیں ملتے۔ مشق سے بچہ تیار محسوس کرتا ہے۔",steps:["Chrome والا کمپیوٹر یا ٹیبلٹ استعمال کریں۔ اگر مائیکروفون والے ہیڈفون ہوں تو استعمال کریں۔","جب براؤزر مائیکروفون استعمال کرنے کی اجازت مانگے تو Allow چنیں۔","بٹن بچے کو خود دبانے دیں۔ صرف اس وقت مدد کریں جب وہ اٹک جائے۔","بچہ انگریزی میں، پورے جملوں میں، جتنا ہو سکے زیادہ بولے۔","اصل امتحان میں بچہ صرف ایک بار ریکارڈ کر سکتا ہے۔ تیار ہونے پر ہی Record دبانے کی مشق کریں۔"],here:"اس اسکرین پر",
+ tip:{name:"اپنے بچے کا نام لکھیں، پھر اوپر نیلا تیر (Next) دبائیں۔",mic:"Record دبائیں۔ بچے سے کہیں کہ اونچی آواز میں گنتی کرے (1, 2, 3…) جب تک تین ستارے روشن نہ ہو جائیں۔ پھر Play Recording دبا کر سنیں۔",listen:"مل کر سنیں۔ جب اوپر والا تیر نیلا ہو جائے تو اسے دبائیں۔",leo:"Leo ایک نمونے کا طالب علم ہے۔ اس کا جواب سنیں تاکہ بچے کو پتا چلے کہ کتنا بولنا ہے۔",rec:"بچہ Record دبائے، اونچی آواز میں جواب دے، پھر Stop دبائے۔ براہِ کرم جواب خود نہ بتائیں۔ Record دبانے سے پہلے آپ پوچھ سکتے ہیں: “What else can you say?” (تم اور کیا کہہ سکتے ہو؟)",done:"مکمل ہو گیا! بچے کے جواب سننے کے لیے نیچے والا بٹن دبائیں۔"},
+ opts:"اختیارات",retry:"بچے کو دوبارہ کوشش کرنے دیں",help:"جملوں کی شروعات دکھائیں",skip:"مجھے آگے جانے دیں",speed:"آواز کی رفتار",sp:["آہستہ","درمیانی","عام"],listen:"اپنے بچے کے جواب سنیں",close:"بند کریں"}
+};
+
+const WX={
+en:{intro:"This is practice for the WIDA ACCESS Writing test for Grades 4–5. Your child reads and listens, then types answers in English. The page gives helpful tips, but no score. Nothing is saved or sent anywhere.",steps:["Use a computer with a keyboard if you can.","Let your child type on their own. Spell-check is off, like on the real test.","Encourage full sentences with details. Longer answers with linking words (first, because, also) are stronger.","After each answer, press “Check My Writing” and read the tips together."],write:"Your child types the answer in the box on the right. Please don't write it for them. You can ask: “What else can you add?”",check:"Read the tips together. Then pick the sample answer that looks most like your child's writing, and try one tip next time.",done:"All done! Your child's writing is not saved. Press “Copy all writing” if you want to keep it."},
+es:{intro:"Esta es una práctica para la prueba de Writing (escritura) de WIDA ACCESS para los grados 4–5. Su hijo lee y escucha, y luego escribe sus respuestas en inglés con el teclado. La página da consejos útiles, pero no da calificación. No se guarda ni se envía nada.",steps:["Si puede, use una computadora con teclado.","Deje que su hijo escriba solo. El corrector de ortografía está apagado, como en la prueba real.","Anime a su hijo a escribir oraciones completas con detalles. Las respuestas más largas, con palabras como first, because y also, son más fuertes.","Después de cada respuesta, presione “Check My Writing” y lean los consejos juntos."],write:"Su hijo escribe la respuesta en el cuadro de la derecha. Por favor, no la escriba por él. Puede preguntarle: “What else can you add?” (¿Qué más puedes agregar?)",check:"Lean los consejos juntos. Luego elijan la respuesta de ejemplo que más se parece a lo que escribió su hijo, y prueben un consejo la próxima vez.",done:"¡Terminado! Lo que escribió su hijo no se guarda. Presione “Copy all writing” si quiere guardarlo."},
+vi:{intro:"Đây là bài luyện tập cho phần thi Viết (Writing) WIDA ACCESS dành cho lớp 4–5. Con đọc và nghe, rồi gõ câu trả lời bằng tiếng Anh. Trang này đưa ra gợi ý hữu ích nhưng không chấm điểm. Không có gì được lưu hay gửi đi.",steps:["Nếu có thể, hãy dùng máy tính có bàn phím.","Hãy để con tự gõ. Chức năng kiểm tra chính tả đã tắt, giống như bài thi thật.","Khuyến khích con viết câu đầy đủ, có chi tiết. Câu trả lời dài hơn, có từ nối (first, because, also) sẽ tốt hơn.","Sau mỗi câu trả lời, bấm “Check My Writing” và cùng đọc các gợi ý."],write:"Con gõ câu trả lời vào ô bên phải. Xin đừng viết thay con. Bạn có thể hỏi: “What else can you add?” (Con có thể thêm gì nữa?)",check:"Cùng đọc các gợi ý. Sau đó chọn bài mẫu giống bài viết của con nhất, và lần sau thử làm theo một gợi ý.",done:"Xong rồi! Bài viết của con không được lưu. Bấm “Copy all writing” nếu bạn muốn giữ lại."},
+ja:{intro:"これは 4～5年生向けの WIDA ACCESS ライティング（Writing）テストの練習です。お子さんは読んで聞いてから、英語で答えを入力します。役に立つアドバイスは出ますが、点数はつきません。何も保存・送信されません。",steps:["できればキーボード付きのパソコンを使ってください。","お子さんに自分で入力させてください。本番と同じように、スペルチェックはオフになっています。","詳しい内容のある完全な文を書くように声をかけてください。first、because、also などのつなぎ言葉を使った長めの答えがよい答えです。","答えを書いたら「Check My Writing」を押し、一緒にアドバイスを読みましょう。"],write:"お子さんは右の枠に答えを入力します。代わりに書かないでください。「What else can you add?（ほかに何を足せる？）」と聞くのはよいです。",check:"一緒にアドバイスを読みましょう。そのあと、お子さんの文に一番近い見本を選び、次は一つアドバイスを試してみましょう。",done:"おしまいです！お子さんが書いた文は保存されません。残したい場合は「Copy all writing」を押してください。"},
+ko:{intro:"4~5학년용 WIDA ACCESS 쓰기(Writing) 시험 연습입니다. 아이가 읽고 들은 뒤 영어로 답을 입력합니다. 도움이 되는 조언은 나오지만 점수는 없습니다. 아무것도 저장되거나 보내지지 않습니다.",steps:["가능하면 키보드가 있는 컴퓨터를 사용하세요.","아이가 직접 입력하게 해 주세요. 실제 시험처럼 맞춤법 검사는 꺼져 있습니다.","자세한 내용이 담긴 완전한 문장으로 쓰도록 격려해 주세요. first, because, also 같은 연결어를 쓴 긴 답이 더 좋은 답입니다.","답을 쓴 뒤 “Check My Writing”을 누르고 조언을 함께 읽어 보세요."],write:"아이가 오른쪽 칸에 답을 입력합니다. 대신 써 주지 마세요. “What else can you add?”(또 무엇을 더 쓸 수 있니?)라고 물어볼 수는 있습니다.",check:"조언을 함께 읽어 보세요. 그다음 아이의 글과 가장 비슷한 예시 답을 고르고, 다음에는 조언 하나를 시도해 보세요.",done:"끝났습니다! 아이가 쓴 글은 저장되지 않습니다. 남기고 싶으면 “Copy all writing”을 누르세요."},
+pt:{intro:"Este é um treino para a prova de Writing (escrita) do WIDA ACCESS para as séries 4–5. Seu filho lê e ouve, e depois digita as respostas em inglês. A página dá dicas úteis, mas não dá nota. Nada é salvo nem enviado.",steps:["Se puder, use um computador com teclado.","Deixe seu filho digitar sozinho. O corretor ortográfico está desligado, como na prova de verdade.","Incentive frases completas com detalhes. Respostas mais longas, com palavras como first, because e also, são mais fortes.","Depois de cada resposta, aperte “Check My Writing” e leiam as dicas juntos."],write:"Seu filho digita a resposta na caixa à direita. Por favor, não escreva por ele. Você pode perguntar: “What else can you add?” (O que mais você pode acrescentar?)",check:"Leiam as dicas juntos. Depois escolham a resposta de exemplo que mais se parece com o que seu filho escreveu e tentem uma dica da próxima vez.",done:"Terminou! O que seu filho escreveu não fica salvo. Aperte “Copy all writing” se quiser guardar."},
+zh:{intro:"这是 4–5 年级 WIDA ACCESS 写作（Writing）考试的练习。孩子先读、先听，然后用英语打字回答。页面会给出有用的建议，但不打分。不会保存或发送任何内容。",steps:["如果可以，请使用有键盘的电脑。","请让孩子自己打字。和正式考试一样，拼写检查已关闭。","鼓励孩子写完整、有细节的句子。使用 first、because、also 等连接词的较长回答更好。","每次回答后，按“Check My Writing”，和孩子一起读建议。"],write:"孩子在右边的方框里打字回答。请不要替孩子写。您可以问：“What else can you add?”（你还能加些什么？）",check:"和孩子一起读建议。然后选出和孩子写的最像的示例答案，下次试着用一个建议。",done:"完成了！孩子写的内容不会被保存。如果想留下，请按“Copy all writing”。"},
+gu:{intro:"આ ધોરણ 4–5 માટે WIDA ACCESS લેખન (Writing) કસોટીની પ્રેક્ટિસ છે. બાળક વાંચે અને સાંભળે છે, પછી અંગ્રેજીમાં જવાબ ટાઇપ કરે છે. પેજ ઉપયોગી સૂચનો આપે છે, પણ કોઈ ગુણ નથી. કંઈ સેવ કે મોકલાતું નથી.",steps:["શક્ય હોય તો કીબોર્ડવાળું કમ્પ્યુટર વાપરો.","બાળકને જાતે ટાઇપ કરવા દો. સાચી કસોટીની જેમ, સ્પેલ-ચેક બંધ છે.","વિગતવાળા પૂરા વાક્યો લખવા પ્રોત્સાહન આપો. first, because, also જેવા જોડાણ શબ્દોવાળા લાંબા જવાબ વધુ સારા છે.","દરેક જવાબ પછી “Check My Writing” દબાવો અને સાથે સૂચનો વાંચો."],write:"બાળક જમણી બાજુના ખાનામાં જવાબ ટાઇપ કરે છે. કૃપા કરીને તેના બદલે તમે ન લખો. તમે પૂછી શકો: “What else can you add?” (તું બીજું શું ઉમેરી શકે?)",check:"સાથે સૂચનો વાંચો. પછી બાળકના લખાણ જેવો સૌથી વધુ લાગતો નમૂનાનો જવાબ પસંદ કરો, અને આગલી વખતે એક સૂચન અજમાવો.",done:"પૂરું થયું! બાળકનું લખાણ સેવ થતું નથી. રાખવું હોય તો “Copy all writing” દબાવો."},
+ur:{intro:"یہ جماعت 4–5 کے لیے WIDA ACCESS لکھنے (Writing) کے امتحان کی مشق ہے۔ بچہ پڑھتا اور سنتا ہے، پھر انگریزی میں جواب ٹائپ کرتا ہے۔ صفحہ مفید مشورے دیتا ہے، لیکن نمبر نہیں دیتا۔ کچھ بھی محفوظ یا کہیں نہیں بھیجا جاتا۔",steps:["اگر ممکن ہو تو کی بورڈ والا کمپیوٹر استعمال کریں۔","بچے کو خود ٹائپ کرنے دیں۔ اصل امتحان کی طرح، ہجے کی جانچ بند ہے۔","تفصیل والے پورے جملے لکھنے کی حوصلہ افزائی کریں۔ first، because، also جیسے جوڑنے والے الفاظ والے لمبے جواب زیادہ اچھے ہوتے ہیں۔","ہر جواب کے بعد “Check My Writing” دبائیں اور مل کر مشورے پڑھیں۔"],write:"بچہ دائیں طرف والے خانے میں جواب ٹائپ کرتا ہے۔ براہِ کرم اس کی جگہ خود نہ لکھیں۔ آپ پوچھ سکتے ہیں: “What else can you add?” (تم اور کیا شامل کر سکتے ہو؟)",check:"مل کر مشورے پڑھیں۔ پھر وہ نمونے کا جواب چنیں جو بچے کی تحریر سے سب سے زیادہ ملتا ہو، اور اگلی بار ایک مشورہ آزمائیں۔",done:"مکمل ہو گیا! بچے کی تحریر محفوظ نہیں ہوتی۔ اگر رکھنا چاہیں تو “Copy all writing” دبائیں۔"}
+};
+
+/* ---------- state ---------- */
+let ST={};try{ST=JSON.parse(localStorage.getItem('spkHomeSet')||'{}')}catch(e){}
+const S={name:'',lang:TX[ST.lang]?ST.lang:'en',rate:ST.rate||.85,skip:false};
+const saveSet=()=>{try{const o=JSON.parse(localStorage.getItem('spkHomeSet')||'{}');o.lang=S.lang;o.rate=S.rate;localStorage.setItem('spkHomeSet',JSON.stringify(o))}catch(e){}};
+let cur=0,runId=0,ans={},checked={};
+
+/* ---------- speech ---------- */
+let VG=null;
+function pickVoice(){const vs=(window.speechSynthesis?speechSynthesis.getVoices():[]).filter(v=>/^en[-_]US/i.test(v.lang));VG=vs.find(v=>/female|Samantha|Jenny|Aria|Zira|Google US English/i.test(v.name))||vs[0]||null}
+function speak(text,done){
+  try{speechSynthesis.cancel();if(!VG)pickVoice();const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=S.rate;if(VG)u.voice=VG;
+    let fin=false;const end=()=>{if(!fin){fin=true;done&&done()}};u.onend=end;u.onerror=end;speechSynthesis.speak(u);
+  }catch(e){setTimeout(()=>done&&done(),800)}
+}
+function modal(h){$('mbox').innerHTML=h;$('modal').classList.add('show')}
+function closeModal(){$('modal').classList.remove('show')}
+
+/* ---------- navigation ---------- */
+function setNext(on){$('next').disabled=!(on||S.skip);$('next').classList.toggle('on',!!on)}
+function go(i){runId++;try{speechSynthesis.cancel()}catch(e){}saveAns();cur=Math.max(0,Math.min(SCREENS.length-1,i));render()}
+function saveAns(){const ta=$('ta');if(ta)ans[ta.dataset.id]=ta.value}
+$('next').onclick=()=>go(cur+1);$('back').onclick=()=>go(cur-1);
+function render(){
+  const sc=SCREENS[cur],p=$('panel');
+  const idx=TASKS.indexOf(sc),pct=sc.k==='done'?100:idx<0?(sc.k==='ready'?Math.round(2/TASKS.length*100):0):Math.round(idx/TASKS.length*100);
+  $('pct').textContent=pct;$('progI').style.width=pct+'%';$('who').textContent=S.name||'Practice Student';
+  $('back').disabled=cur===0;setNext(false);
+  ({name:rName,intro:rIntro,big:rBig,w:rW,ready:rReady,done:rDone})[sc.k](p,sc);
+}
+function chain(lines,each,end){const id=runId;let i=0;const step=()=>{if(id!==runId)return;if(i>=lines.length){end&&end();return}const L=lines[i++];each&&each(L);speak(L.say,()=>setTimeout(step,450))};step()}
+function rName(p){
+  p.innerHTML=`<div class="full" style="align-items:center;justify-content:center;text-align:center;gap:14px"><div class="langs"><b>Parents: choose your language for help</b><div class="chips" style="margin-top:6px">${LANGS.map(([c,n])=>`<button class="chip" data-l="${c}" lang="${c}">${esc(n)}</button>`).join('')}</div></div>
+   <h2 style="margin:6px 0 0">Hi! What is your name?</h2><input id="nm" type="text" value="${esc(S.name)}" placeholder="Type your name" style="font:22px Arial;padding:10px;border:2px solid ${N};border-radius:6px;width:min(100%,360px);text-align:center">
+   <p style="margin:0">Then select <b>Next</b> →</p><p style="margin:0;color:#555;font-size:15px">Practice from Mr. Ginn, ESOL teacher</p></div>`;
+  $('nm').oninput=()=>{S.name=$('nm').value.trim();$('who').textContent=S.name||'Practice Student'};
+  p.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{S.lang=b.dataset.l;saveSet();openHelp()});
+  setNext(true);
+}
+function rIntro(p){
+  const t="You will take a Writing test in English. First, you will learn how to take the Writing test. Find the Next button at the top. When you can go to the next screen, the Next button changes from off to on. Now, select Next.";
+  p.innerHTML=`<div class="full"><div class="top"><h2>Writing Practice</h2><button class="std" id="pl">▶ Play</button></div><div style="flex:1"></div>
+   <div style="border:3px solid var(--red);padding:12px 14px;font-weight:700;line-height:2">You will take a Writing test in English. First, you will learn how to take the Writing test.<br>Find the <b>Next</b> button <span style="border:1px solid #888;padding:0 8px">→</span> at the top.<br>When you can go to the next screen, the Next button changes from off <span style="border:1px solid #888;padding:0 8px">→</span> to on <span style="background:${N};color:#fff;padding:0 8px">→</span>.<br>Now, select Next.</div><div style="flex:1"></div></div>`;
+  const pl=()=>{const id=runId;speak(t,()=>{if(id===runId)setNext(true)})};$('pl').onclick=pl;setTimeout(pl,300);
+}
+function rBig(p,sc){
+  p.innerHTML=`<div class="full"><div class="top"><h2>Writing Practice</h2><button class="std" id="pl">▶ Play</button></div><div class="say" id="say"></div>
+   <p class="cap" style="font-weight:700">${esc(sc.cap)}</p><div class="picbox" style="max-width:520px;margin:0 auto;width:100%">${PICS[sc.pic]}</div></div>`;
+  const play=()=>{$('pl').disabled=true;chain(sc.lines,L=>{$('say').textContent=L.clear?'':L.say},()=>{$('pl').disabled=false;$('say').textContent='';setNext(true)})};
+  $('pl').onclick=play;setTimeout(play,300);
+}
+function rReady(p){
+  const t="Now you will start the practice test. Remember, find the words and pictures on the screen first. When you are ready, select Play. If you need help, ask a grown-up. Select Next to start.";
+  p.innerHTML=`<div class="full"><div class="top"><h2>Writing Practice</h2><button class="std" id="pl">▶ Play</button></div><div style="flex:1"></div>
+   <div style="border:3px solid var(--red);padding:12px 14px;font-weight:700;line-height:2">Now you will start the practice test. Remember, find the words and pictures on the screen first.<br>When you are ready, select Play.<br>If you need help, ask a grown-up.<br>Select Next <span style="background:${N};color:#fff;padding:0 8px">→</span> to start.</div><div style="flex:1"></div></div>`;
+  const pl=()=>{const id=runId;speak(t,()=>{if(id===runId)setNext(true)})};$('pl').onclick=pl;setTimeout(pl,300);
+}
+function rW(p,sc){
+  const multi=sc.tabs.length>1;
+  p.innerHTML=`<div class="split"><div class="left"><div class="top"><h2>Writing Practice</h2><button class="std" id="pl">▶ Play</button></div>
+    <div class="say" id="say"></div>${sc.cap?`<p class="cap">${esc(sc.cap)}</p>`:''}
+    <div id="picwrap">${multi?`<div class="tabs" role="tablist" id="tabs">${sc.tabs.map((t,i)=>`<button class="tab" role="tab" data-t="${i}" aria-selected="${i===0}" disabled>${esc(t.l)}</button>`).join('')}</div>`:''}
+    <div class="${multi?'tabpanel':'picbox'}" id="tp"></div></div>
+    ${sc.starter?`<div class="starter" id="starter">${esc(sc.starter)}</div>`:''}</div>
+   <div class="right"><div class="qrow" id="q"><span class="qnum">${sc.n}</span><span class="qtxt">${esc(sc.q)}</span></div>
+    <div id="boxwrap" style="display:flex;flex-direction:column;flex:1"><div class="tb"><button data-c="cut" title="Cut">Cut</button><button data-c="copy" title="Copy">Copy</button><button data-c="paste" title="Paste">Paste</button><button data-c="undo" title="Undo">Undo</button></div>
+    <textarea id="ta" data-id="${sc.id}" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" aria-label="Your answer"></textarea></div>
+    <div class="wc"><span id="wc">0</span> words</div>
+    ${sc.fb?`<div class="checkrow"><button class="std fill" id="chk">Check My Writing</button></div>`:''}</div></div>`;
+  const ta=$('ta');ta.value=ans[sc.id]||'';
+  const wc=()=>{$('wc').textContent=(ta.value.match(/[A-Za-z0-9']+/g)||[]).length;if($('chk'))$('chk').disabled=!ta.value.trim()};ta.oninput=()=>{ans[sc.id]=ta.value;wc()};wc();
+  p.querySelectorAll('.tb button').forEach(b=>b.onclick=async()=>{ta.focus();const c=b.dataset.c;
+    if(c==='paste'){try{const x=await navigator.clipboard.readText();ta.setRangeText(x,ta.selectionStart,ta.selectionEnd,'end');ta.oninput()}catch(e){}}else{try{document.execCommand(c)}catch(e){}ta.oninput()}});
+  let tab=0;
+  const show=i=>{tab=i;const t=sc.tabs[i];$('tp').innerHTML=PICS[t.pic]+(t.lbl?`<div class="lbl">${esc(t.lbl)}</div>`:'');p.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',String(+b.dataset.t===i)))};
+  show(0);
+  p.querySelectorAll('.tab').forEach(b=>b.onclick=()=>show(+b.dataset.t));
+  const hlMap={pic:'picwrap',starter:'starter',q:'q',box:'boxwrap',tabs:'tabs'};
+  const clearHl=()=>p.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));
+  const play=()=>{$('pl').disabled=true;p.querySelectorAll('.tab').forEach(b=>b.disabled=true);
+    chain(sc.lines,L=>{clearHl();$('say').textContent=L.clear?'':L.say;if(L.hl&&$(hlMap[L.hl]))$(hlMap[L.hl]).classList.add('hl');if(L.tab!=null)show(L.tab)},
+      ()=>{clearHl();$('pl').disabled=false;p.querySelectorAll('.tab').forEach(b=>b.disabled=false);setNext(true)})};
+  $('pl').onclick=play;
+  if(S.skip)p.querySelectorAll('.tab').forEach(b=>b.disabled=false);
+  setTimeout(play,300);
+  if($('chk'))$('chk').onclick=()=>showFeedback(sc,ta.value);
+}
+function showFeedback(sc,text){
+  runId++;try{speechSynthesis.cancel()}catch(e){}if($('pl'))$('pl').disabled=false;document.querySelectorAll('.tab').forEach(b=>b.disabled=false);document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));
+  const r=analyze(text,sc.fb),good=r.items.filter(i=>i.ok),tries=r.items.filter(i=>!i.ok);
+  const head=tries.length===0?'Super writing!':tries.length<=2?'Good work!':'Nice start! Keep going.';
+  const S3=FB[sc.fb].samples,names=['Sample 1: Just starting','Sample 2: Getting there','Sample 3: Strong'];
+  const msgs=['That is a start! Next time, try to write more sentences with details, like Sample 3.','Good! To make it stronger, add more details and linking words, like Sample 3.','Excellent! Your writing is strong. Keep writing like this!'];
+  modal(`<div class="fb"><h3>${head}</h3><p class="stat">${r.sents} sentence${r.sents===1?'':'s'} · ${r.words} words</p>
+   ${good.length?`<b>What you did well</b><ul>${good.map(i=>`<li class="ok">${esc(i.m)}</li>`).join('')}</ul>`:''}
+   ${tries.length?`<b>Next time, try this</b><ul>${tries.map(i=>`<li class="try">${esc(i.m)}</li>`).join('')}</ul>`:''}
+   <b>Compare: which sample looks most like your writing?</b>
+   <div class="samples" style="margin-top:6px">${S3.map((s,i)=>`<button class="samp" data-i="${i}"><b>${names[i]}</b>${esc(s)}</button>`).join('')}</div>
+   <p class="pickmsg" id="pm"></p>
+   <p style="font-size:13px;color:#555;margin:8px 0 0">These tips are made by this page to help you practice. They are not a test score.</p>
+   <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px"><button class="std" id="kw">Keep writing</button><button class="std fill" id="nx">Next question →</button></div></div>`);
+  document.querySelectorAll('.samp').forEach(b=>b.onclick=()=>{document.querySelectorAll('.samp').forEach(x=>x.classList.toggle('picked',x===b));$('pm').textContent=msgs[+b.dataset.i]});
+  $('kw').onclick=()=>{closeModal();$('ta')&&$('ta').focus()};
+  $('nx').onclick=()=>{closeModal();go(cur+1)};
+  checked[sc.id]=1;setNext(true);
+}
+function rDone(p){
+  const parts=TASKS.filter(t=>(ans[t.id]||'').trim()).map(t=>`${t.n}. ${t.q}\n${ans[t.id].trim()}`).join('\n\n');
+  p.innerHTML=`<div class="full" style="align-items:center;justify-content:center;text-align:center;gap:12px"><h2>You are finished! Great writing!</h2>
+   <p style="margin:0">Your writing is not saved anywhere. Grown-ups can copy it to keep it.</p>
+   <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="std" id="cp" ${parts?'':'disabled'}>Copy all writing</button><a class="std" href="./" style="text-decoration:none;display:inline-flex;align-items:center">← Back to all practice</a></div><p id="cpm" style="margin:0;font-weight:700"></p></div>`;
+  $('cp').onclick=async()=>{try{await navigator.clipboard.writeText(parts);$('cpm').textContent='Copied! You can paste it into an email or a note.'}catch(e){$('cpm').textContent='Copy did not work on this device.'}};
+}
+
+/* ---------- Parent Help ---------- */
+$('gear').onclick=()=>openHelp();
+function tipKey(){const sc=SCREENS[cur];if(sc.k==='name')return 'name';if(sc.k==='done')return 'done';if(sc.k==='w')return $('modal').classList.contains('show')?'check':'write';return 'listen'}
+function openHelp(){
+  const base=TX[S.lang]||TX.en,w=WX[S.lang]||WX.en,rtl=S.lang==='ur',k=tipKey();
+  const tip=k==='write'||k==='check'||k==='done'?w[k]:base.tip[k];
+  modal(`<div class="hbox" dir="${rtl?'rtl':'ltr'}" lang="${S.lang}"><div class="chips" style="margin-bottom:10px">${LANGS.map(([c,n])=>`<button class="chip${c===S.lang?' on':''}" data-l="${c}" lang="${c}">${esc(n)}</button>`).join('')}</div>
+   <h3>${esc(base.title)}</h3><p>${esc(w.intro)}</p><ol>${w.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+   <div class="tipbox"><b>${esc(base.here)}:</b> ${esc(tip)}</div>
+   <div class="set"><b>${esc(base.opts)}</b>
+   <label><input type="checkbox" id="o4" ${S.skip?'checked':''}> ${esc(base.skip)}</label>
+   <label>${esc(base.speed)} <select id="o3">${[.7,.85,1].map((v,i)=>`<option value="${v}" ${S.rate==v?'selected':''}>${esc(base.sp[i])}</option>`).join('')}</select></label></div>
+   <div style="display:flex;justify-content:center;margin-top:12px"><button class="std fill" id="ok">${esc(base.close)}</button></div></div>`);
+  const apply=()=>{S.skip=$('o4').checked;S.rate=+$('o3').value;saveSet()};
+  document.querySelectorAll('.hbox .chip').forEach(b=>b.onclick=()=>{apply();S.lang=b.dataset.l;saveSet();openHelp()});
+  $('ok').onclick=()=>{apply();closeModal();if(S.skip){setNext(!$('next').disabled);document.querySelectorAll('.tab').forEach(b=>b.disabled=false)}};
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+render();
+}
+</script>
+</body>
+</html>
