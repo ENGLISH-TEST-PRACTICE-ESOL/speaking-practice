@@ -18,17 +18,24 @@ header{background:var(--navy);color:#fff;display:flex;align-items:center;gap:12p
 header h1{margin:0;font-size:clamp(20px,4vw,28px);flex:1;line-height:1.15}
 header h1 small{display:block;font-size:14px;font-weight:400;opacity:.85}
 .phelp{font:700 17px Arial;border:0;border-radius:24px;background:var(--yel);color:#111;padding:10px 16px;cursor:pointer;min-height:46px;display:inline-flex;gap:8px;align-items:center;box-shadow:0 2px 0 #b08400}
+.lsel{display:inline-flex;align-items:center;gap:6px;background:#fff;color:var(--navy);border-radius:24px;padding:4px 6px 4px 12px;min-height:46px}
+.lsel svg{width:22px;height:22px;flex:none}
+.lsel select{font:700 16px Arial;border:0;background:transparent;color:var(--navy);padding:6px 4px;max-width:130px;cursor:pointer}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.alt{display:block;font-size:16px;color:#444;font-weight:600}
 .phelp span{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#111;color:var(--yel)}
 main{max-width:860px;margin:0 auto;padding:22px max(4vw,14px) 40px}
 h2{font-size:clamp(24px,4.5vw,34px);line-height:1.1;margin:6px 0 6px;color:var(--navy);text-wrap:balance}
 .lead{margin:0 0 18px;font-size:18px}
 .back{display:inline-flex;align-items:center;gap:6px;font:700 17px Arial;color:var(--navy);background:#fff;border:2px solid var(--navy);border-radius:8px;padding:8px 14px;cursor:pointer;min-height:44px;text-decoration:none;margin-bottom:10px}
 button:focus-visible,a:focus-visible{outline:3px solid #4fa3ff;outline-offset:2px}
+@media(max-width:600px){header h1{flex:1 1 100%}header{justify-content:space-between}}
 </style>
 </head>
 <body>
 <header>
-  <h1>WIDA ACCESS Practice<small>From Mr. Ginn, ESOL teacher</small></h1>
+  <h1>WIDA ACCESS Practice<small id="from">From Mr. Ginn, ESOL teacher</small></h1>
+  <label class="lsel"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2 12h20M12 2c3 3 4 6.5 4 10s-1 7-4 10c-3-3-4-6.5-4-10s1-7 4-10z" fill="none" stroke="currentColor" stroke-width="2"/></svg><span class="vh" id="langLbl">Language</span><select id="langSel"></select></label>
   <button class="phelp" id="helpBtn"><span>?</span> Parent Help</button>
 </header>
 
@@ -93,7 +100,7 @@ const GRADES=[
 const PLAN={
  'grade-1':{listening:{s:'soon'},reading:{s:'soon'},speaking:{s:'ready',href:'speaking-1-3.html'},writing:{s:'paper'}},
  'grade-2-3':{listening:{s:'soon'},reading:{s:'soon'},speaking:{s:'ready',href:'speaking-1-3.html'},writing:{s:'paper'}},
- 'grade-4-5':{listening:{s:'soon'},reading:{s:'soon'},speaking:{s:'soon'},writing:{s:'soon',note:'In Grades 4–5, students type their Writing answers on the computer.'}}};
+ 'grade-4-5':{listening:{s:'soon'},reading:{s:'soon'},speaking:{s:'soon'},writing:{s:'soon',note:true}}};
 const DOM={
  listening:{name:'Listening',what:'Your child listens to short talks and conversations, then answers questions by choosing a picture or an answer.'},
  reading:{name:'Reading',what:'Your child reads short texts in English, then answers questions about them.'},
@@ -121,6 +128,19 @@ gu:{title:"માતા-પિતા માટે મદદ",intro:"આ વે�
 ur:{title:"والدین کے لیے مدد",intro:"یہ ویب سائٹ آپ کے بچے کو گھر پر WIDA ACCESS انگریزی امتحان کی مشق کرنے میں مدد دیتی ہے۔ اس کے نمبر نہیں ملتے۔ اسکول کو کچھ نہیں بھیجا جاتا۔",steps:["اپنے بچے کی جماعت چنیں۔","امتحان کا ایک حصہ چنیں: Listening (سننا)، Reading (پڑھنا)، Speaking (بولنا) یا Writing (لکھنا)۔","Chrome والا کمپیوٹر یا ٹیبلٹ استعمال کریں۔ Speaking کے لیے، اگر مائیکروفون والے ہیڈفون ہوں تو استعمال کریں۔","جن حصوں پر “Coming soon” لکھا ہے وہ ابھی تیار نہیں ہیں۔ براہِ کرم بعد میں دوبارہ دیکھیں۔"],here:"اس اسکرین پر",tip:{home:"اپنے بچے کی جماعت دبائیں۔",grade:"امتحان کا وہ حصہ دبائیں جس کی آپ مشق کرنا چاہتے ہیں۔ سبز “Ready” کا مطلب ہے کہ یہ ابھی تیار ہے۔",soon:"یہ حصہ ابھی تیار نہیں ہے۔ دوسرا حصہ چننے کے لیے Back دبائیں۔",paper:"جماعت 1–3 میں Writing کا امتحان کمپیوٹر پر نہیں بلکہ اسکول میں پنسل اور کاغذ سے ہوتا ہے۔ گھر پر، بچہ اپنے دن کے بارے میں انگریزی میں 2 یا 3 جملے لکھ سکتا ہے۔"},close:"بند کریں"}
 };
 
+/* ---------- page text for parents (information only; practice stays in English) ---------- */
+const UI={
+en:{from:"From Mr. Ginn, ESOL teacher",lang:"Language",hTitle:"Practice for the English test at home",hLead:"Choose your child's grade.",sub:["1st grade","2nd and 3rd grade","4th and 5th grade"],note:"The WIDA ACCESS test has four parts: Listening, Reading, Speaking and Writing. Press Parent Help at the top for more help.",back:"Back",backTo:"Back to",q:"What do you want to practice?",lead2:"Choose a part of the test.",dn:{listening:"Listening",reading:"Reading",speaking:"Speaking",writing:"Writing"},tag:{ready:"Ready",soon:"Coming soon",paper:"On paper at school"},what:{listening:"Your child listens to short talks and conversations, then answers questions by choosing a picture or an answer.",reading:"Your child reads short texts in English, then answers questions about them.",speaking:"Your child listens to a question and records an answer with a microphone. A sample student shows how much to say.",writing:"Your child writes answers in English to show their ideas."},paperH:"Writing is done on paper",paperP:"In Grades 1–3, students take the Writing test with a pencil in a paper booklet at school. It is not on the computer, so there is no online Writing practice for this grade.",ideaH:"Practice idea for home:",ideaP:"ask your child to write 2 or 3 sentences in English about their day, a picture, or something they like. Then have them read it to you.",soonH:"coming soon",soonP:"This practice is still being built. Please check back later.",note45:"In Grades 4–5, students type their Writing answers on the computer.",start:"Start practice"},
+es:{from:"De Mr. Ginn, maestro de ESOL",lang:"Idioma",hTitle:"Practique en casa para la prueba de inglés",hLead:"Elija el grado de su hijo.",sub:["1.er grado","2.º y 3.er grado","4.º y 5.º grado"],note:"La prueba WIDA ACCESS tiene cuatro partes: Listening (escuchar), Reading (leer), Speaking (hablar) y Writing (escribir). Presione Parent Help arriba para recibir más ayuda.",back:"Atrás",backTo:"Volver a",q:"¿Qué quiere practicar?",lead2:"Elija una parte de la prueba.",dn:{listening:"Escuchar",reading:"Leer",speaking:"Hablar",writing:"Escribir"},tag:{ready:"Lista",soon:"Próximamente",paper:"En papel, en la escuela"},what:{listening:"Su hijo escucha conversaciones y explicaciones cortas, y luego responde preguntas eligiendo una imagen o una respuesta.",reading:"Su hijo lee textos cortos en inglés y luego responde preguntas sobre ellos.",speaking:"Su hijo escucha una pregunta y graba su respuesta con un micrófono. Un estudiante de ejemplo muestra cuánto decir.",writing:"Su hijo escribe respuestas en inglés para mostrar sus ideas."},paperH:"La prueba de Writing se hace en papel",paperP:"En los grados 1–3, los estudiantes hacen la prueba de Writing con lápiz, en un cuadernillo de papel, en la escuela. No es en la computadora, así que no hay práctica de Writing en línea para este grado.",ideaH:"Idea para practicar en casa:",ideaP:"pida a su hijo que escriba 2 o 3 oraciones en inglés sobre su día, una imagen o algo que le guste. Luego pídale que se las lea en voz alta.",soonH:"próximamente",soonP:"Esta práctica todavía se está preparando. Vuelva a revisar más tarde.",note45:"En los grados 4–5, los estudiantes escriben sus respuestas de Writing en la computadora.",start:"Empezar la práctica"},
+vi:{from:"Từ thầy Ginn, giáo viên ESOL",lang:"Ngôn ngữ",hTitle:"Luyện tập tại nhà cho bài thi tiếng Anh",hLead:"Chọn lớp của con.",sub:["Lớp 1","Lớp 2 và lớp 3","Lớp 4 và lớp 5"],note:"Bài thi WIDA ACCESS có bốn phần: Listening (Nghe), Reading (Đọc), Speaking (Nói) và Writing (Viết). Bấm Parent Help ở phía trên để được hướng dẫn thêm.",back:"Quay lại",backTo:"Quay lại",q:"Bạn muốn luyện tập phần nào?",lead2:"Chọn một phần của bài thi.",dn:{listening:"Nghe",reading:"Đọc",speaking:"Nói",writing:"Viết"},tag:{ready:"Sẵn sàng",soon:"Sắp có",paper:"Làm trên giấy ở trường"},what:{listening:"Con nghe các đoạn nói chuyện và giải thích ngắn, rồi trả lời câu hỏi bằng cách chọn hình hoặc câu trả lời.",reading:"Con đọc các đoạn văn ngắn bằng tiếng Anh, rồi trả lời câu hỏi.",speaking:"Con nghe câu hỏi và ghi âm câu trả lời bằng micro. Có một học sinh mẫu cho con biết nên nói bao nhiêu.",writing:"Con viết câu trả lời bằng tiếng Anh để thể hiện ý của mình."},paperH:"Phần Writing được làm trên giấy",paperP:"Ở lớp 1–3, học sinh làm bài thi Writing bằng bút chì trong một tập giấy ở trường. Bài này không làm trên máy tính, nên không có bài luyện Writing trực tuyến cho lớp này.",ideaH:"Gợi ý luyện tập ở nhà:",ideaP:"hãy cho con viết 2 hoặc 3 câu bằng tiếng Anh về một ngày của con, về một bức tranh hoặc một điều con thích. Sau đó cho con đọc to cho bạn nghe.",soonH:"sắp có",soonP:"Bài luyện tập này vẫn đang được làm. Vui lòng quay lại sau.",note45:"Ở lớp 4–5, học sinh gõ câu trả lời Writing trên máy tính.",start:"Bắt đầu luyện tập"},
+ja:{from:"ESOL 教員 Mr. Ginn より",lang:"言語",hTitle:"英語のテストを家で練習しましょう",hLead:"お子さんの学年を選んでください。",sub:["1年生","2年生・3年生","4年生・5年生"],note:"WIDA ACCESS テストには4つの部分があります：Listening（聞く）、Reading（読む）、Speaking（話す）、Writing（書く）。上の Parent Help を押すと、さらに説明があります。",back:"戻る",backTo:"戻る：",q:"何を練習しますか？",lead2:"テストの部分を選んでください。",dn:{listening:"聞く",reading:"読む",speaking:"話す",writing:"書く"},tag:{ready:"準備完了",soon:"準備中",paper:"学校で紙に書きます"},what:{listening:"短い会話や説明を聞いて、絵や答えを選んで質問に答えます。",reading:"英語の短い文章を読んで、質問に答えます。",speaking:"質問を聞いて、マイクで答えを録音します。お手本の生徒が、どのくらい話せばよいか見せてくれます。",writing:"英語で答えを書いて、自分の考えを伝えます。"},paperH:"Writing は紙で行います",paperP:"1～3年生は、学校で紙の冊子に鉛筆で書いて Writing テストを受けます。パソコンでは行わないので、この学年にはオンラインの Writing 練習はありません。",ideaH:"家での練習のアイデア：",ideaP:"その日のこと、絵、好きなものについて、英語で2～3文書かせてみてください。そのあと、声に出して読んでもらいましょう。",soonH:"準備中",soonP:"この練習はまだ準備中です。また後で見てください。",note45:"4～5年生は、Writing の答えをパソコンで入力します。",start:"練習を始める"},
+ko:{from:"ESOL 교사 Mr. Ginn 드림",lang:"언어",hTitle:"집에서 영어 시험을 연습해요",hLead:"아이의 학년을 고르세요.",sub:["1학년","2학년과 3학년","4학년과 5학년"],note:"WIDA ACCESS 시험은 네 영역으로 되어 있습니다: Listening(듣기), Reading(읽기), Speaking(말하기), Writing(쓰기). 더 많은 도움이 필요하면 위쪽의 Parent Help를 누르세요.",back:"뒤로",backTo:"뒤로:",q:"무엇을 연습할까요?",lead2:"시험 영역을 하나 고르세요.",dn:{listening:"듣기",reading:"읽기",speaking:"말하기",writing:"쓰기"},tag:{ready:"준비됨",soon:"준비 중",paper:"학교에서 종이로"},what:{listening:"짧은 대화와 설명을 듣고, 그림이나 답을 골라 질문에 답합니다.",reading:"영어로 된 짧은 글을 읽고 질문에 답합니다.",speaking:"질문을 듣고 마이크로 대답을 녹음합니다. 예시 학생이 얼마나 말해야 하는지 보여 줍니다.",writing:"영어로 답을 써서 자신의 생각을 나타냅니다."},paperH:"Writing은 종이로 봅니다",paperP:"1~3학년 학생들은 학교에서 종이 시험지에 연필로 Writing 시험을 봅니다. 컴퓨터로 보지 않기 때문에 이 학년에는 온라인 Writing 연습이 없습니다.",ideaH:"집에서 할 수 있는 연습:",ideaP:"아이에게 하루 일, 그림, 좋아하는 것에 대해 영어로 2~3문장을 써 보게 하세요. 그다음 소리 내어 읽어 달라고 하세요.",soonH:"준비 중",soonP:"이 연습은 아직 만드는 중입니다. 나중에 다시 확인해 주세요.",note45:"4~5학년 학생들은 Writing 답을 컴퓨터로 입력합니다.",start:"연습 시작하기"},
+pt:{from:"Do Mr. Ginn, professor de ESOL",lang:"Idioma",hTitle:"Treine em casa para a prova de inglês",hLead:"Escolha a série do seu filho.",sub:["1.º ano","2.º e 3.º ano","4.º e 5.º ano"],note:"A prova WIDA ACCESS tem quatro partes: Listening (ouvir), Reading (ler), Speaking (falar) e Writing (escrever). Aperte Parent Help lá em cima para mais ajuda.",back:"Voltar",backTo:"Voltar para",q:"O que você quer treinar?",lead2:"Escolha uma parte da prova.",dn:{listening:"Ouvir",reading:"Ler",speaking:"Falar",writing:"Escrever"},tag:{ready:"Pronta",soon:"Em breve",paper:"No papel, na escola"},what:{listening:"Seu filho ouve conversas e explicações curtas e depois responde perguntas escolhendo uma imagem ou uma resposta.",reading:"Seu filho lê textos curtos em inglês e depois responde perguntas sobre eles.",speaking:"Seu filho ouve uma pergunta e grava a resposta com um microfone. Um aluno de exemplo mostra quanto falar.",writing:"Seu filho escreve respostas em inglês para mostrar suas ideias."},paperH:"A prova de Writing é feita no papel",paperP:"Nas séries 1–3, os alunos fazem a prova de Writing a lápis, num caderno de papel, na escola. Não é no computador, então não há treino de Writing on-line para esta série.",ideaH:"Ideia para treinar em casa:",ideaP:"peça para seu filho escrever 2 ou 3 frases em inglês sobre o dia dele, uma imagem ou algo de que ele gosta. Depois, peça para ele ler em voz alta para você.",soonH:"em breve",soonP:"Este treino ainda está sendo feito. Volte mais tarde.",note45:"Nas séries 4–5, os alunos digitam as respostas de Writing no computador.",start:"Começar o treino"},
+zh:{from:"来自 ESOL 老师 Mr. Ginn",lang:"语言",hTitle:"在家练习英语考试",hLead:"请选择孩子的年级。",sub:["一年级","二年级和三年级","四年级和五年级"],note:"WIDA ACCESS 考试有四个部分：Listening（听）、Reading（读）、Speaking（说）和 Writing（写）。需要更多帮助，请按上方的 Parent Help。",back:"返回",backTo:"返回",q:"想练习什么？",lead2:"请选择考试的一个部分。",dn:{listening:"听",reading:"读",speaking:"说",writing:"写"},tag:{ready:"可以用了",soon:"即将推出",paper:"在学校用纸笔"},what:{listening:"孩子听简短的对话和讲解，然后选择图片或答案来回答问题。",reading:"孩子阅读简短的英语短文，然后回答问题。",speaking:"孩子听问题，用麦克风录下回答。会有一个示范学生，告诉孩子该说多少。",writing:"孩子用英语写出回答，表达自己的想法。"},paperH:"Writing 考试用纸笔完成",paperP:"1–3 年级的学生在学校用铅笔在纸质答题册上参加 Writing 考试。不是在电脑上考，所以这个年级没有在线 Writing 练习。",ideaH:"在家练习的方法：",ideaP:"请孩子用英语写 2 到 3 句话，写自己的一天、一张图片或喜欢的东西。然后请孩子大声读给您听。",soonH:"即将推出",soonP:"这个练习还在制作中，请以后再来看看。",note45:"4–5 年级的学生在电脑上打字回答 Writing 考试。",start:"开始练习"},
+gu:{from:"ESOL શિક્ષક Mr. Ginn તરફથી",lang:"ભાષા",hTitle:"ઘરે અંગ્રેજી કસોટીની પ્રેક્ટિસ કરો",hLead:"તમારા બાળકનું ધોરણ પસંદ કરો.",sub:["ધોરણ 1","ધોરણ 2 અને 3","ધોરણ 4 અને 5"],note:"WIDA ACCESS કસોટીના ચાર ભાગ છે: Listening (સાંભળવું), Reading (વાંચવું), Speaking (બોલવું) અને Writing (લખવું). વધુ મદદ માટે ઉપરનું Parent Help દબાવો.",back:"પાછા",backTo:"પાછા જાઓ:",q:"તમે શેની પ્રેક્ટિસ કરવા માગો છો?",lead2:"કસોટીનો એક ભાગ પસંદ કરો.",dn:{listening:"સાંભળવું",reading:"વાંચવું",speaking:"બોલવું",writing:"લખવું"},tag:{ready:"તૈયાર",soon:"જલ્દી આવશે",paper:"શાળામાં કાગળ પર"},what:{listening:"બાળક ટૂંકી વાતચીત અને સમજૂતી સાંભળે છે, પછી ચિત્ર અથવા જવાબ પસંદ કરીને પ્રશ્નોના જવાબ આપે છે.",reading:"બાળક અંગ્રેજીમાં ટૂંકા લખાણ વાંચે છે, પછી તેના વિશેના પ્રશ્નોના જવાબ આપે છે.",speaking:"બાળક પ્રશ્ન સાંભળે છે અને માઇક્રોફોનથી જવાબ રેકોર્ડ કરે છે. એક નમૂનાનો વિદ્યાર્થી બતાવે છે કે કેટલું બોલવું.",writing:"બાળક પોતાના વિચારો બતાવવા અંગ્રેજીમાં જવાબ લખે છે."},paperH:"Writing કસોટી કાગળ પર થાય છે",paperP:"ધોરણ 1–3 માં, વિદ્યાર્થીઓ શાળામાં કાગળની પુસ્તિકામાં પેન્સિલથી Writing કસોટી આપે છે. તે કમ્પ્યુટર પર નથી, તેથી આ ધોરણ માટે ઓનલાઇન Writing પ્રેક્ટિસ નથી.",ideaH:"ઘરે પ્રેક્ટિસ માટે વિચાર:",ideaP:"બાળકને પોતાના દિવસ, કોઈ ચિત્ર અથવા ગમતી વસ્તુ વિશે અંગ્રેજીમાં 2 કે 3 વાક્યો લખવા કહો. પછી તેને મોટેથી વાંચી સંભળાવવા કહો.",soonH:"જલ્દી આવશે",soonP:"આ પ્રેક્ટિસ હજી બની રહી છે. પછીથી ફરી જુઓ.",note45:"ધોરણ 4–5 માં, વિદ્યાર્થીઓ Writing ના જવાબ કમ્પ્યુટર પર ટાઇપ કરે છે.",start:"પ્રેક્ટિસ શરૂ કરો"},
+ur:{from:"ESOL استاد Mr. Ginn کی طرف سے",lang:"زبان",hTitle:"گھر پر انگریزی امتحان کی مشق کریں",hLead:"اپنے بچے کی جماعت چنیں۔",sub:["پہلی جماعت","دوسری اور تیسری جماعت","چوتھی اور پانچویں جماعت"],note:"WIDA ACCESS امتحان کے چار حصے ہیں: Listening (سننا)، Reading (پڑھنا)، Speaking (بولنا) اور Writing (لکھنا)۔ مزید مدد کے لیے اوپر Parent Help دبائیں۔",back:"واپس",backTo:"واپس جائیں:",q:"آپ کس چیز کی مشق کرنا چاہتے ہیں؟",lead2:"امتحان کا ایک حصہ چنیں۔",dn:{listening:"سننا",reading:"پڑھنا",speaking:"بولنا",writing:"لکھنا"},tag:{ready:"تیار",soon:"جلد آ رہا ہے",paper:"اسکول میں کاغذ پر"},what:{listening:"بچہ مختصر گفتگو اور وضاحتیں سنتا ہے، پھر تصویر یا جواب چن کر سوالوں کے جواب دیتا ہے۔",reading:"بچہ انگریزی میں مختصر تحریریں پڑھتا ہے، پھر ان کے بارے میں سوالوں کے جواب دیتا ہے۔",speaking:"بچہ سوال سنتا ہے اور مائیکروفون سے اپنا جواب ریکارڈ کرتا ہے۔ ایک نمونے کا طالب علم دکھاتا ہے کہ کتنا بولنا ہے۔",writing:"بچہ اپنے خیالات بتانے کے لیے انگریزی میں جواب لکھتا ہے۔"},paperH:"Writing کا امتحان کاغذ پر ہوتا ہے",paperP:"جماعت 1–3 میں، طلبہ اسکول میں کاغذ کے کتابچے میں پنسل سے Writing کا امتحان دیتے ہیں۔ یہ کمپیوٹر پر نہیں ہوتا، اس لیے اس جماعت کے لیے آن لائن Writing کی مشق نہیں ہے۔",ideaH:"گھر پر مشق کا خیال:",ideaP:"اپنے بچے سے کہیں کہ اپنے دن، کسی تصویر یا کسی پسندیدہ چیز کے بارے میں انگریزی میں 2 یا 3 جملے لکھے۔ پھر اسے اونچی آواز میں پڑھ کر سنائے۔",soonH:"جلد آ رہا ہے",soonP:"یہ مشق ابھی تیار ہو رہی ہے۔ براہِ کرم بعد میں دوبارہ دیکھیں۔",note45:"جماعت 4–5 میں، طلبہ Writing کے جواب کمپیوٹر پر ٹائپ کرتے ہیں۔",start:"مشق شروع کریں"}
+};
+
 /* shared with the practice pages so the chosen language carries over */
 let ST={};try{ST=JSON.parse(localStorage.getItem('spkHomeSet')||'{}')}catch(e){}
 const lang=()=>TX[ST.lang]?ST.lang:'en';
@@ -128,7 +148,15 @@ const saveLang=l=>{ST.lang=l;try{const o=JSON.parse(localStorage.getItem('spkHom
 
 /* ---------- views (hash routes: #grade-1, #grade-1-writing, …) ---------- */
 let tipKey='home';
+const U=()=>UI[lang()];
+const BK=()=>lang()==='ur'?'→':'←',FW=()=>lang()==='ur'?'←':'→';
+const alt=k=>lang()==='en'?'':`<span class="alt" lang="${lang()}">${esc(U().dn[k])}</span>`;
+function frame(){
+  const l=lang();$('view').setAttribute('dir',l==='ur'?'rtl':'ltr');$('view').setAttribute('lang',l);
+  $('from').textContent=U().from;$('langLbl').textContent=U().lang;
+}
 function route(){
+  frame();
   const h=decodeURIComponent(location.hash.slice(1));
   const g=GRADES.find(x=>h===x.id||h.startsWith(x.id+'-'));
   if(!g)return home();
@@ -137,36 +165,35 @@ function route(){
   grade(g);
 }
 function home(){
-  tipKey='home';document.title='WIDA ACCESS Practice';
-  $('view').innerHTML=`<h2>Practice for the English test at home</h2>
-   <p class="lead">Choose your child's grade.</p>
-   <div class="grades">${GRADES.map(g=>`<button class="gbtn" data-h="${g.id}"><span class="gnum">${esc(g.num)}</span><span><b>${esc(g.name)}</b><span class="s">${esc(g.sub)}</span></span></button>`).join('')}</div>
-   <p class="note">The WIDA ACCESS test has four parts: Listening, Reading, Speaking and Writing. Parents: press <b>Parent Help</b> at the top for help in your language.</p>`;
+  const u=U();tipKey='home';document.title='WIDA ACCESS Practice';
+  $('view').innerHTML=`<h2>${esc(u.hTitle)}</h2><p class="lead">${esc(u.hLead)}</p>
+   <div class="grades">${GRADES.map((g,i)=>`<button class="gbtn" data-h="${g.id}"><span class="gnum">${esc(g.num)}</span><span><b>${esc(g.name)}</b><span class="s">${esc(u.sub[i])}</span></span></button>`).join('')}</div>
+   <p class="note">${esc(u.note)}</p>`;
   bind();window.scrollTo(0,0);
 }
 function grade(g){
-  tipKey='grade';document.title=g.name+' · WIDA ACCESS Practice';
-  const P=PLAN[g.id];
-  $('view').innerHTML=`<button class="back" data-h="">← Back</button><h2>${esc(g.name)}: What do you want to practice?</h2>
-   <p class="lead">Choose a part of the test.</p>
-   <div class="doms">${Object.keys(DOM).map(k=>{const p=P[k],lab=p.s==='ready'?'<span class="tag ready">Ready</span>':p.s==='paper'?'<span class="tag paper">On paper at school</span>':'<span class="tag soon">Coming soon</span>';
-     const inner=`${ICON[k]}<b>${DOM[k].name}</b>${lab}`;
+  const u=U(),P=PLAN[g.id];tipKey='grade';document.title=g.name+' · WIDA ACCESS Practice';
+  $('view').innerHTML=`<button class="back" data-h="">${BK()} ${esc(u.back)}</button><h2>${esc(g.name)}: ${esc(u.q)}</h2>
+   <p class="lead">${esc(u.lead2)}</p>
+   <div class="doms">${Object.keys(DOM).map(k=>{const p=P[k],lab=`<span class="tag ${p.s}">${esc(u.tag[p.s])}</span>`;
+     const inner=`${ICON[k]}<b>${DOM[k].name}${alt(k)}</b>${lab}`;
      return p.s==='ready'?`<a class="dom" href="${p.href}">${inner}</a>`:`<button class="dom dim" data-h="${g.id}-${k}">${inner}</button>`}).join('')}</div>`;
   bind();window.scrollTo(0,0);
 }
 function detail(g,k){
-  const p=PLAN[g.id][k],D=DOM[k];document.title=D.name+' · '+g.name;
+  const u=U(),p=PLAN[g.id][k],D=DOM[k];document.title=D.name+' · '+g.name;
   let body;
-  if(p.s==='ready'){tipKey='grade';body=`${ICON[k]}<div><h3>${D.name}</h3><p>${esc(D.what)}</p><a class="go" href="${p.href}">Start ${D.name} practice →</a></div>`}
-  else if(p.s==='paper'){tipKey='paper';body=`${ICON.paper}<div><h3>Writing is done on paper</h3>
-     <p>In Grades 1–3, students take the Writing test <b>with a pencil in a paper booklet</b> at school. It is not on the computer, so there is no online Writing practice for this grade.</p>
-     <p><b>Practice idea for home:</b> ask your child to write 2 or 3 sentences in English about their day, a picture, or something they like. Then have them read it to you.</p></div>`}
-  else{tipKey='soon';body=`${ICON.cone}<div><h3>${D.name}: coming soon</h3><p>This practice is still being built. Please check back later.</p>${p.note?`<p>${esc(p.note)}</p>`:''}<p>${esc(D.what)}</p></div>`}
-  $('view').innerHTML=`<button class="back" data-h="${g.id}">← Back to ${esc(g.name)}</button><h2>${esc(g.name)}: ${D.name}</h2><div class="info">${body}</div>`;
+  if(p.s==='ready'){tipKey='grade';body=`${ICON[k]}<div><h3>${D.name}</h3><p>${esc(u.what[k])}</p><a class="go" href="${p.href}">${esc(u.start)} ${FW()}</a></div>`}
+  else if(p.s==='paper'){tipKey='paper';body=`${ICON.paper}<div><h3>${esc(u.paperH)}</h3><p>${esc(u.paperP)}</p><p><b>${esc(u.ideaH)}</b> ${esc(u.ideaP)}</p></div>`}
+  else{tipKey='soon';body=`${ICON.cone}<div><h3>${D.name}: ${esc(u.soonH)}</h3><p>${esc(u.soonP)}</p>${p.note?`<p>${esc(u.note45)}</p>`:''}<p>${esc(u.what[k])}</p></div>`}
+  $('view').innerHTML=`<button class="back" data-h="${g.id}">${BK()} ${esc(u.backTo)} ${esc(g.name)}</button><h2>${esc(g.name)}: ${D.name}${alt(k)}</h2><div class="info">${body}</div>`;
   bind();window.scrollTo(0,0);
 }
 function bind(){document.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{location.hash=b.dataset.h;if(!b.dataset.h)route()})}
 window.addEventListener('hashchange',route);
+$('langSel').innerHTML=LANGS.map(([c,n])=>`<option value="${c}" lang="${c}">${esc(n)}</option>`).join('');
+$('langSel').value=lang();
+$('langSel').onchange=()=>{saveLang($('langSel').value);route()};
 
 /* ---------- Parent Help ---------- */
 function openHelp(){
@@ -176,7 +203,7 @@ function openHelp(){
    <div class="tipbox"><b>${esc(t.here)}:</b> ${esc(t.tip[tipKey])}</div>
    <button class="close" id="cls">${esc(t.close)}</button></div>`;
   $('modal').classList.add('show');
-  document.querySelectorAll('#mbox .chip').forEach(b=>b.onclick=()=>{saveLang(b.dataset.l);openHelp()});
+  document.querySelectorAll('#mbox .chip').forEach(b=>b.onclick=()=>{saveLang(b.dataset.l);$('langSel').value=b.dataset.l;route();openHelp()});
   $('cls').onclick=()=>$('modal').classList.remove('show');
   $('cls').focus();
 }
