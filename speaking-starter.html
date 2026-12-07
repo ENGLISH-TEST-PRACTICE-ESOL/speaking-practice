@@ -37,6 +37,7 @@ main{flex:1;padding:14px 16px 18px;display:flex}
 .std.fill{background:var(--navy);color:#fff}
 .std:disabled{opacity:.35;cursor:default}
 .center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px}
+.disc{background:#eef4ff;border-inline-start:5px solid #0b2d5b;padding:10px 12px;margin:10px 0;border-radius:6px;font-size:15px}.disc p{margin:0 0 6px}.disc p:last-child{margin:0}
 </style>
 </head>
 <body>
@@ -115,6 +116,18 @@ main{flex:1;padding:14px 16px 18px;display:flex}
 
 <script>
 {
+const DISC={
+en:{mob:"No computer or tablet at home? You can practice on a phone too. The screens will be smaller and will look a little different from the real test, which students take on a computer at school.",disc:"This website is only for practice. It helps students get familiar with how the WIDA ACCESS test looks and works. The real test will be different: it has different questions, pictures, voices and screens, and it is taken at school."},
+es:{mob:"¿No tiene computadora ni tableta en casa? También puede practicar en un teléfono. Las pantallas se verán más pequeñas y un poco diferentes de la prueba real, que los estudiantes toman en una computadora en la escuela.",disc:"Este sitio web es solo para practicar. Ayuda a los estudiantes a conocer cómo se ve y cómo funciona la prueba WIDA ACCESS. La prueba real será diferente: tiene otras preguntas, imágenes, voces y pantallas, y se hace en la escuela."},
+vi:{mob:"Ở nhà không có máy tính hay máy tính bảng? Bạn cũng có thể luyện tập trên điện thoại. Màn hình sẽ nhỏ hơn và trông hơi khác so với bài thi thật, vì học sinh làm bài thi trên máy tính ở trường.",disc:"Trang web này chỉ dùng để luyện tập. Trang giúp học sinh làm quen với cách bài thi WIDA ACCESS trông như thế nào và hoạt động ra sao. Bài thi thật sẽ khác: có câu hỏi, hình ảnh, giọng đọc và màn hình khác, và được làm ở trường."},
+ja:{mob:"家にパソコンやタブレットがなくても、スマートフォンで練習できます。ただし、画面は小さく、学校のパソコンで受ける本番のテストとは少し見え方が違います。",disc:"このサイトは練習のためだけのものです。WIDA ACCESS テストがどのような見た目で、どのように進むのかに慣れるためのものです。本番のテストは違います。問題、絵、声、画面がちがい、学校で受けます。"},
+ko:{mob:"집에 컴퓨터나 태블릿이 없어도 휴대폰으로 연습할 수 있습니다. 다만 화면이 더 작고, 학교에서 컴퓨터로 보는 실제 시험과는 조금 다르게 보입니다.",disc:"이 웹사이트는 연습용일 뿐입니다. WIDA ACCESS 시험이 어떻게 생겼고 어떻게 진행되는지 익숙해지도록 돕습니다. 실제 시험은 다릅니다. 문제, 그림, 목소리, 화면이 다르고, 학교에서 봅니다."},
+pt:{mob:"Não tem computador nem tablet em casa? Também dá para treinar no celular. As telas vão ficar menores e um pouco diferentes da prova de verdade, que os alunos fazem no computador da escola.",disc:"Este site é só para treinar. Ele ajuda os alunos a se acostumarem com a aparência e o funcionamento da prova WIDA ACCESS. A prova de verdade será diferente: tem outras perguntas, imagens, vozes e telas, e é feita na escola."},
+zh:{mob:"家里没有电脑或平板？也可以用手机练习。不过屏幕会比较小，看起来和正式考试有些不同——正式考试是在学校用电脑完成的。",disc:"本网站仅供练习，帮助学生熟悉 WIDA ACCESS 考试的样子和流程。正式考试会有所不同：题目、图片、声音和页面都不一样，并且在学校进行。"},
+gu:{mob:"ઘરે કમ્પ્યુટર કે ટેબ્લેટ નથી? તમે ફોન પર પણ પ્રેક્ટિસ કરી શકો છો. સ્ક્રીન નાની હશે અને સાચી કસોટી કરતાં થોડી અલગ દેખાશે, કારણ કે વિદ્યાર્થીઓ સાચી કસોટી શાળામાં કમ્પ્યુટર પર આપે છે.",disc:"આ વેબસાઇટ ફક્ત પ્રેક્ટિસ માટે છે. તે વિદ્યાર્થીઓને WIDA ACCESS કસોટી કેવી દેખાય છે અને કેવી રીતે ચાલે છે તેનાથી પરિચિત થવામાં મદદ કરે છે. સાચી કસોટી અલગ હશે: તેમાં જુદા પ્રશ્નો, ચિત્રો, અવાજો અને સ્ક્રીન હોય છે, અને તે શાળામાં લેવાય છે."},
+ur:{mob:"گھر پر کمپیوٹر یا ٹیبلٹ نہیں ہے؟ آپ فون پر بھی مشق کر سکتے ہیں۔ اسکرین چھوٹی ہو گی اور اصل امتحان سے کچھ مختلف نظر آئے گی، کیونکہ طلبہ اصل امتحان اسکول میں کمپیوٹر پر دیتے ہیں۔",disc:"یہ ویب سائٹ صرف مشق کے لیے ہے۔ یہ طلبہ کو WIDA ACCESS امتحان کی شکل اور طریقے سے واقف ہونے میں مدد دیتی ہے۔ اصل امتحان مختلف ہو گا: اس میں سوال، تصویریں، آوازیں اور اسکرینیں مختلف ہوتی ہیں، اور یہ اسکول میں لیا جاتا ہے۔"}
+};
+
 const N='#0b2d5b';
 /* ---------- drawing helpers ---------- */
 const T=(x,y,t,s=16,f='#111')=>`<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle" font-family="Arial" font-weight="700" fill="${f}">${t}</text>`;
@@ -307,7 +320,7 @@ function render(){
   ({name:rName,mic:rMic,begin:rBegin,intro:rIntro,item:rItem,done:rDone})[sc.k](p,sc);
 }
 function rName(p){
-  p.innerHTML=`<div class="center"><div class="langs"><b>${esc(TX.en.pick)}</b><div class="chips">${LANGS.map(([c,n])=>`<button class="chip" data-l="${c}" lang="${c}">${esc(n)}</button>`).join('')}</div></div><h2>Hi! What is your name?</h2><input id="nm" type="text" value="${esc(S.name)}" placeholder="Type your name" style="font:24px Arial;padding:10px;border:2px solid ${N};border-radius:6px;width:min(100%,360px);text-align:center"><p class="note">Put on your headset. Then select <b>Next</b> →</p><p class="note" style="color:#555">Practice from Mr. Ginn, ESOL teacher</p></div>`;
+  p.innerHTML=`<div class="center"><div class="langs"><b>${esc(TX.en.pick)}</b><div class="chips">${LANGS.map(([c,n])=>`<button class="chip" data-l="${c}" lang="${c}">${esc(n)}</button>`).join('')}</div></div><h2>Hi! What is your name?</h2><input id="nm" type="text" value="${esc(S.name)}" placeholder="Type your name" style="font:24px Arial;padding:10px;border:2px solid ${N};border-radius:6px;width:min(100%,360px);text-align:center"><p class="note">Put on your headset. Then select <b>Next</b> →</p><p class="note" style="color:#555">Practice from Mr. Ginn, ESOL teacher</p><p style="margin:0;color:#555;font-size:14px">This is only practice. The real test will look and sound different.</p></div>`;
   p.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{S.lang=b.dataset.l;saveSet();openHelp()});
   $('nm').oninput=()=>{S.name=$('nm').value.trim();$('who').textContent=S.name||'Practice Student'};setNext(true);
 }
@@ -394,6 +407,7 @@ function openHelp(){
   const t=TX[S.lang]||TX.en,rtl=S.lang==='ur';
   modal(`<div class="hbox" dir="${rtl?'rtl':'ltr'}" lang="${S.lang}"><div class="chips" style="margin-bottom:10px">${LANGS.map(([c,n])=>`<button class="chip${c===S.lang?' on':''}" data-l="${c}" lang="${c}">${esc(n)}</button>`).join('')}</div>
    <h3>${esc(t.title)}</h3><p>${esc(t.intro)}</p><ol>${t.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+   <div class="disc"><p><b>${esc((DISC[S.lang]||DISC.en).disc)}</b></p><p>${esc((DISC[S.lang]||DISC.en).mob)}</p></div>
    <div class="tipbox"><b>${esc(t.here)}:</b> ${esc(t.tip[tipKey()])}</div>
    <div class="set"><b>${esc(t.opts)}</b>
    <label><input type="checkbox" id="o1" ${S.oneTry?'':'checked'}> ${esc(t.retry)}</label>
