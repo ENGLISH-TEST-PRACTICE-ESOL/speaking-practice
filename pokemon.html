@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speaking Practice</title>
+<style>
+/* VOICE: calm, plain, test-like — so students feel at home on test day
+   IDEA: a practice copy of the speaking-test screen (navy bar, framed panel, 5-step card)
+   PICTURE: the 5-step Listen/Think/Record/Say/Stop card + a simple drawing per question
+   COLOUR and TYPE: navy #0b2d5b, white panel, grey gutters, yellow arrow; Arial like the test
+   LAYOUT: header, tool row, framed panel with text left and card/picture right, Record bar at bottom */
+:root{--navy:#0b2d5b;--gut:#aeb4c0;--ink:#111;--soft:#eef0f3;--yel:#ffd21f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--gut);color:var(--ink);font:18px/1.45 Arial,Helvetica,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.app{max-width:1100px;margin:0 auto;background:#fff;min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:12px;padding:8px 16px}
+header .who b{display:block;font-size:20px}header .who span{font-size:15px}
+header .mid{flex:1;text-align:center;font-weight:800;font-size:22px;color:var(--navy);letter-spacing:.5px}
+.ico{width:40px;height:40px;border-radius:50%;border:0;background:var(--navy);color:#fff;font:700 18px Arial;cursor:pointer}
+.bar{background:var(--navy);color:#fff;font-size:15px;padding:4px 16px;display:flex;align-items:center;gap:10px}
+.prog{flex:0 0 220px;height:12px;background:#fff;border-radius:2px;overflow:hidden}.prog i{display:block;height:100%;width:0;background:#4fa3ff}
+.tools{display:flex;gap:8px;padding:8px 16px;border-bottom:1px solid #ccd}
+.nav{width:52px;height:46px;border:0;border-radius:6px;background:var(--soft);font-size:26px;cursor:pointer;color:#333}
+.nav:disabled{opacity:.35;cursor:default}
+.nav.on{background:var(--navy);color:#fff;animation:glow 1.2s infinite alternate}
+@keyframes glow{to{box-shadow:0 0 0 5px #4fa3ff88}}
+main{flex:1;padding:14px 16px 18px;display:flex}
+.panel{flex:1;border:3px solid var(--navy);padding:18px 22px;display:flex;flex-direction:column;position:relative}
+.panel h2{margin:0 0 10px;font-size:24px}
+button.std{font:700 18px Arial;padding:10px 20px;border:2px solid var(--navy);background:#fff;color:var(--navy);border-radius:6px;cursor:pointer;min-height:48px}
+button.std.fill{background:var(--navy);color:#fff}
+button.std:disabled{opacity:.35;cursor:default}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;flex:1}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="who"><b>Speaking</b><span id="who">Practice Student</span></div>
+  <div class="mid">Speaking Practice</div>
+  <button class="ico" id="gear" title="Teacher settings" aria-label="Teacher settings">⚙</button>
+</header>
+<div class="bar"><span id="barTitle">Microphone Check</span><span style="flex:1"></span><span>Progress: <span id="pct">0</span>%</span><div class="prog"><i id="progI"></i></div></div>
+<div class="tools">
+  <button class="nav" id="back" aria-label="Back">←</button>
+  <button class="nav" id="next" aria-label="Next" disabled>→</button>
+</div>
+
+<style>
+.guide{display:flex;gap:14px;align-items:flex-start;margin-bottom:10px}
+.guide svg{width:92px;height:92px;border:3px solid #111;flex:none;background:#f4f7fb}
+.qtext p{margin:0 0 12px}
+.frame{margin-top:8px;padding:10px 14px;border:2px dashed #888;border-radius:8px;font-size:17px;background:#fafafa}
+.frame b{display:block;font-size:14px;color:#555;margin-bottom:2px}
+.steps{border:3px solid #111;border-radius:28px;padding:12px 18px;display:grid;gap:4px;align-self:start;justify-self:center;width:min(100%,300px);position:relative}
+.step{display:grid;grid-template-columns:26px 1fr;align-items:center;gap:10px;height:62px;position:relative}
+.step span.n{font-weight:700}
+.step svg{width:56px;height:56px;justify-self:center}
+.step .mini{justify-self:center;border:2px solid var(--navy);border-radius:4px;padding:3px 10px;font-size:14px;font-weight:700;color:var(--navy)}
+.arrow{position:absolute;left:-74px;top:50%;transform:translateY(-50%);width:62px;display:none}
+.step.point .arrow{display:block;animation:nudge .6s infinite alternate}
+@keyframes nudge{to{transform:translate(8px,-50%)}}
+.pic{border:2px solid #ccd;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:8px;align-self:start}
+.pic svg{width:100%;max-width:440px;height:auto}
+.pic img{display:block;max-width:100%;max-height:300px;object-fit:contain}
+.thumb{width:44px;height:44px;object-fit:contain;border:1px solid #ccc;border-radius:4px;flex:none}
+.prow{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:15px;flex-wrap:wrap}.prow span{flex:1;min-width:140px}
+.prow{border:2px dashed transparent;border-radius:6px;padding:2px 4px}.prow.drop{border-color:#0b2d5b;background:#e6f0fb}
+.fbtn{font:700 14px Arial;padding:6px 10px;border:2px solid #0b2d5b;border-radius:5px;color:#0b2d5b;cursor:pointer;background:#fff}
+.recbar{margin-top:14px;border-top:1px solid #ccd;padding-top:10px}
+.recrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.dot{width:34px;height:34px;border-radius:50%;border:2px solid #999;position:relative;overflow:hidden;flex:none}
+.dot i{position:absolute;left:0;bottom:0;width:100%;height:0;background:#2e9d4b}
+.recBtn{display:inline-flex;align-items:center;gap:8px}
+.recBtn .c{width:16px;height:16px;border-radius:50%;background:var(--navy)}
+.recBtn.stop .c{border-radius:2px;background:#c0392b}
+.timer{font-size:28px;font-weight:700;color:var(--navy);min-width:60px}
+.note{font-size:16px}
+.play{display:inline-flex;align-items:center;gap:6px}
+</style>
+<main><div class="panel" id="panel"></div></main>
+</div>
+
+<style>
+.modal{position:fixed;inset:0;background:#0006;display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.modal.show{display:flex}
+.box{background:#fff;border:2px solid #555;max-width:560px;width:100%;padding:22px;text-align:center;max-height:90vh;overflow:auto}
+.box h3{margin:0 0 8px}
+.set{text-align:left;font-size:16px}
+.set label{display:flex;gap:10px;align-items:center;margin:8px 0}
+.set input[type=checkbox]{width:22px;height:22px}
+.set input[type=text],.set select{font:16px Arial;padding:6px;border:1px solid #888;border-radius:4px}
+.tasks{columns:2;font-size:15px}.tasks label{margin:4px 0;break-inside:avoid}
+.stars{display:flex;justify-content:space-between;width:min(100%,380px);position:relative;margin:0 auto}
+.meter{width:min(100%,380px);height:26px;border:2px solid #345;border-radius:4px;background:#e8eef6;overflow:hidden;margin:0 auto}
+.meter i{display:block;height:100%;width:0;background:#7fb2e5;transition:width .1s}
+.star{font-size:34px;color:#bbb}.star.lit{color:#d9a400}
+.review{width:100%;border-collapse:collapse;font-size:15px;text-align:left}
+.review td{border-bottom:1px solid #ddd;padding:6px}
+.review audio{height:36px;max-width:220px}
+</style>
+<div class="modal" id="modal"><div class="box" id="mbox"></div></div>
+
+<script>
+{
+/* ---------- question bank (edit freely) ---------- */
+const TASKS=[
+ {id:'grade',title:'Practice',practice:true,sec:20,pic:null,
+  say:"Let's practice. When there is a Record button, it means it's your turn to speak. Select Record when you're ready to answer. Now it's your turn. What grade are you in?",
+  show:["Let's practice.","When there is a <b>Record</b> button, it means it's your turn to speak. Select <b>Record</b> when you're ready to answer.","<b>Now it's your turn.</b> What grade are you in?"],
+  frame:"I am in ____ grade."},
+ {id:'me',title:'All About You',sec:20,pic:'me',
+  say:"Tell me about you. What is your name? Who is your favorite Pokémon? Why do you like it?",
+  show:["Tell me about you.","What is your name? <b>Who is your favorite Pokémon? Why?</b>"],
+  frame:"My name is ____. My favorite Pokémon is ____ because ____."},
+ {id:'light',title:'Science: Light',sec:30,pic:'light',
+  say:"Pikachu can make light with electricity. People use light every day. Look at the pictures: the sun, a lamp, and a flashlight. Tell me two ways you use light.",
+  show:["Pikachu can make light with electricity.","People use light every day.","<b>Tell me two ways you use light.</b>"],
+  frame:"I use light when ____. I also use ____ to ____."},
+ {id:'shadow',title:'Science: Shadows',sec:30,pic:'shadow',
+  say:"Look at the picture. The sun is shining. A Pokémon stands in the sunlight. The Pokémon is opaque. Light cannot go through it. What happens on the ground? Why does it happen?",
+  show:["The sun is shining. A Pokémon stands in the sunlight.","The Pokémon is <b>opaque</b>. Light cannot go through it.","<b>What happens on the ground? Why?</b>"],
+  frame:"The Pokémon casts a shadow because it blocks the ____."},
+ {id:'doubles',title:'Math: Doubles Plus 1',sec:30,pic:'berries',
+  say:"Bulbasaur has 6 berries. Squirtle has 7 berries. How many berries do they have in all? Tell me how you figured it out.",
+  show:["Bulbasaur has <b>6</b> berries. Squirtle has <b>7</b> berries.","<b>How many berries in all? How did you figure it out?</b>"],
+  frame:"6 + 6 = 12, so 6 + 7 = ____. I know because ____."},
+ {id:'missing',title:'Math: Missing Number',sec:30,pic:'missing',
+  say:"Eevee had some balls. Then Eevee got 4 more balls. Now Eevee has 10 balls. How many balls did Eevee have at first? Tell me how you know.",
+  show:["Eevee had some balls. Eevee got <b>4</b> more.","Now Eevee has <b>10</b>.","<b>How many did Eevee have at first? How do you know?</b>"],
+  frame:"____ + 4 = 10. I know because ____."},
+ {id:'evolve',title:'Process: First, Next, Last',sec:30,pic:'evolve',
+  say:"Pokémon can grow and change. First, it is Charmander. Next, it is Charmeleon. Last, it is Charizard. Tell me how a Pokémon changes. Use the words first, next, and last.",
+  show:["Pokémon can grow and change.","First: Charmander. Next: Charmeleon. Last: Charizard.","<b>Tell me how a Pokémon changes. Use first, next, and last.</b>"],
+  frame:"First, it is ____. Next, it ____. Last, it ____."},
+ {id:'habitat',title:'Geography: Where Pokémon Live',sec:30,pic:'habitat',
+  say:"Pokémon live in different places. Some live in the ocean. Some live in the forest. Some live on mountains or in the desert. Pick one place. Tell me which Pokémon lives there and why.",
+  show:["Pokémon live in different places: the <b>ocean</b>, the <b>forest</b>, the <b>mountains</b>, the <b>desert</b>.","<b>Pick one place. Which Pokémon lives there? Why?</b>"],
+  frame:"____ lives in the ____ because ____."},
+ {id:'compare',title:'Compare and Contrast',sec:30,pic:'compare',
+  say:"Squirtle is a water type. Charmander is a fire type. How are they the same? How are they different?",
+  show:["Squirtle is a <b>water</b> type. Charmander is a <b>fire</b> type.","<b>How are they the same? How are they different?</b>"],
+  frame:"They are the same because ____. They are different because ____."},
+ {id:'adverb',title:'Grammar: How Does It Move?',sec:30,pic:'move',
+  say:"Pokémon move in different ways. Tell me what a Pokémon is doing. Use an i n g word like running, jumping, or swimming. Then tell how it moves, with a word like quickly, slowly, or loudly.",
+  show:["Tell me what a Pokémon is <b>doing</b>. Use an <b>-ing</b> word: running, jumping, swimming.","Tell <b>how</b> it moves: quickly, slowly, loudly."],
+  frame:"____ is running quickly. ____ is swimming ____."},
+ {id:'factop',title:'Fact and Opinion',sec:30,pic:'factop',
+  say:"Tell me one fact about your favorite Pokémon. A fact can be proven. Then tell me your opinion. Start your opinion with I think.",
+  show:["Tell me one <b>fact</b> about your favorite Pokémon. A fact can be proven.","Then tell your <b>opinion</b>. Start with <b>“I think…”</b>"],
+  frame:"Fact: ____ is a ____ type. Opinion: I think ____."},
+ {id:'ruby',title:'Social Studies: Being Brave',sec:30,pic:'school',
+  say:"Ruby Bridges was brave. She went to a new school when it was very hard. Tell me why Ruby Bridges was brave. Then tell me about a time you were brave, or a time a Pokémon was brave.",
+  show:["Ruby Bridges was <b>brave</b>. She went to a new school when it was very hard.","<b>Why was Ruby brave? Tell about a time you (or a Pokémon) were brave.</b>"],
+  frame:"Ruby Bridges was brave because ____. I was brave when ____."}
+];
+
+/* ---------- pictures (simple, prints fine in black and white) ---------- */
+const N='#0b2d5b';
+const lab=(x,y,t,s=18)=>`<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle" font-family="Arial" font-weight="700" fill="#111">${t}</text>`;
+const sun=(x,y,r=26)=>`<g stroke="#111" stroke-width="3"><circle cx="${x}" cy="${y}" r="${r}" fill="#ffe27a"/>${[...Array(8)].map((_,i)=>{const a=i*Math.PI/4;return`<line x1="${x+Math.cos(a)*(r+6)}" y1="${y+Math.sin(a)*(r+6)}" x2="${x+Math.cos(a)*(r+18)}" y2="${y+Math.sin(a)*(r+18)}"/>`}).join('')}</g>`;
+const critter=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})" stroke="#111" stroke-width="3"><ellipse cx="0" cy="0" rx="26" ry="30" fill="#fff"/><path d="M-18 -22 L-26 -52 L-6 -28 M18 -22 L26 -52 L6 -28" fill="#fff"/><circle cx="-9" cy="-6" r="3" fill="#111"/><circle cx="9" cy="-6" r="3" fill="#111"/><path d="M-6 6 Q0 11 6 6" fill="none"/></g>`;
+const berry=(x,y)=>`<circle cx="${x}" cy="${y}" r="13" fill="#fff" stroke="#111" stroke-width="3"/><path d="M${x} ${y-13} q4 -8 10 -8" stroke="#111" stroke-width="3" fill="none"/>`;
+const ball=(x,y,f='#fff')=>`<circle cx="${x}" cy="${y}" r="14" fill="${f}" stroke="#111" stroke-width="3"/>`;
+const PICS={
+ me:`<svg viewBox="0 0 400 260">${critter(200,140,2)}<path d="M290 60 q40 -30 70 0 q20 40 -30 50 l-12 20 l-2 -20 q-40 -10 -26 -50z" fill="#fff" stroke="#111" stroke-width="3"/>${lab(325,82,'?',30)}${lab(200,245,'Me + my favorite')}</svg>`,
+ light:`<svg viewBox="0 0 420 220">${sun(70,90)}${lab(70,190,'sun')}<g stroke="#111" stroke-width="3" fill="#fff"><path d="M180 60 h60 l-12 50 h-36z"/><line x1="210" y1="110" x2="210" y2="160"/><rect x="185" y="160" width="50" height="10"/></g>${lab(210,200,'lamp')}<g stroke="#111" stroke-width="3" fill="#fff"><rect x="300" y="100" width="60" height="26" rx="4"/><path d="M360 96 l20 -8 v50 l-20 -8z"/><path d="M386 100 l26 -14 M386 113 h28 M386 126 l26 14" fill="none"/></g>${lab(345,190,'flashlight')}</svg>`,
+ shadow:`<svg viewBox="0 0 420 240">${sun(60,60)}<g stroke="#e6b800" stroke-width="3" stroke-dasharray="6 6"><line x1="90" y1="80" x2="190" y2="140"/><line x1="96" y1="70" x2="200" y2="110"/></g>${critter(220,150,1.4)}<line x1="10" y1="196" x2="410" y2="196" stroke="#111" stroke-width="3"/><ellipse cx="320" cy="200" rx="80" ry="12" fill="#555"/>${lab(320,232,'?',22)}</svg>`,
+ berries:`<svg viewBox="0 0 420 230">${lab(80,40,'Bulbasaur')}${[...Array(6)].map((_,i)=>berry(150+i*40,40)).join('')}${lab(80,120,'Squirtle')}${[...Array(7)].map((_,i)=>berry(150+i*36,120)).join('')}${lab(210,205,'6 + 7 = ?',28)}</svg>`,
+ missing:`<svg viewBox="0 0 420 200"><rect x="20" y="40" width="80" height="80" fill="#fff" stroke="#111" stroke-width="3" stroke-dasharray="8 6"/>${lab(60,95,'?',40)}${lab(125,95,'+',36)}${[0,1,2,3].map(i=>ball(160+(i%2)*34,62+Math.floor(i/2)*34)).join('')}${lab(238,95,'=',36)}${[...Array(10)].map((_,i)=>ball(278+(i%5)*30,62+Math.floor(i/5)*34,'#ddd')).join('')}${lab(210,180,'? + 4 = 10',26)}</svg>`,
+ evolve:`<svg viewBox="0 0 440 220">${critter(60,120,.8)}${critter(210,110,1.15)}${critter(360,100,1.55)}<g stroke="#111" stroke-width="4" fill="#111"><line x1="100" y1="120" x2="150" y2="120"/><path d="M150 112 l12 8 l-12 8z"/><line x1="260" y1="120" x2="290" y2="120"/><path d="M290 112 l12 8 l-12 8z"/></g>${lab(60,200,'First')}${lab(210,200,'Next')}${lab(360,200,'Last')}</svg>`,
+ habitat:`<svg viewBox="0 0 440 250"><g stroke="#111" stroke-width="3" fill="#fff"><rect x="8" y="8" width="206" height="110"/><rect x="226" y="8" width="206" height="110"/><rect x="8" y="132" width="206" height="110"/><rect x="226" y="132" width="206" height="110"/></g><path d="M20 70 q20 -16 40 0 t40 0 t40 0 t40 0 M20 92 q20 -16 40 0 t40 0 t40 0 t40 0" stroke="${N}" stroke-width="3" fill="none"/>${lab(111,30,'ocean')}<g stroke="#111" stroke-width="3" fill="#cfe8c4">${[260,310,360,400].map(x=>`<path d="M${x} 100 l-18 0 l18 -50 l18 50z"/>`).join('')}</g>${lab(329,30,'forest')}<path d="M20 236 l60 -60 l30 26 l40 -40 l55 74z" fill="#ddd" stroke="#111" stroke-width="3"/>${lab(111,154,'mountains')}<path d="M240 228 q90 -30 180 0" fill="#f4e2a8" stroke="#111" stroke-width="3"/><path d="M330 220 v-60 M330 190 h-16 v-14 M330 180 h16 v-14" stroke="#111" stroke-width="6" fill="none" stroke-linecap="round"/>${lab(329,154,'desert')}</svg>`,
+ compare:`<svg viewBox="0 0 420 220"><g stroke="#111" stroke-width="3"><path d="M110 30 q-60 80 -40 120 q40 40 80 0 q20 -40 -40 -120z" fill="#cde3fb"/><path d="M310 30 q60 50 40 110 q-40 50 -80 0 q-10 -40 20 -60 q0 30 20 30 q-10 -40 0 -80z" fill="#ffd9b0"/></g>${lab(110,200,'water')}${lab(310,200,'fire')}${lab(210,110,'?',34)}</svg>`,
+ move:`<svg viewBox="0 0 420 220">${critter(110,90,1.1)}<g stroke="#111" stroke-width="3"><line x1="20" y1="70" x2="62" y2="70"/><line x1="10" y1="90" x2="62" y2="90"/><line x1="20" y1="110" x2="62" y2="110"/></g>${lab(100,180,'quickly')}${critter(320,100,1.1)}<path d="M270 150 q50 14 100 0" stroke="#111" stroke-width="3" fill="none" stroke-dasharray="4 8"/>${lab(320,180,'slowly')}</svg>`,
+ factop:`<svg viewBox="0 0 420 220"><rect x="20" y="40" width="170" height="120" rx="10" fill="#fff" stroke="#111" stroke-width="3"/><path d="M60 100 l20 22 l40 -46" stroke="#111" stroke-width="6" fill="none"/>${lab(105,195,'FACT: can be proven',16)}<path d="M240 50 q80 -40 150 10 q30 50 -30 80 l-40 0 l-20 30 l0 -32 q-80 -20 -60 -88z" fill="#fff" stroke="#111" stroke-width="3"/>${lab(315,100,'I think…',22)}${lab(315,195,'OPINION: how I feel',16)}</svg>`,
+ school:`<svg viewBox="0 0 420 230"><g stroke="#111" stroke-width="3" fill="#fff"><rect x="120" y="80" width="180" height="120"/><path d="M110 82 l100 -50 l100 50z"/><rect x="190" y="140" width="40" height="60"/><rect x="140" y="100" width="30" height="26"/><rect x="250" y="100" width="30" height="26"/></g><line x1="210" y1="32" x2="210" y2="6" stroke="#111" stroke-width="3"/><path d="M210 6 h24 v14 h-24" fill="#fff" stroke="#111" stroke-width="2"/><path d="M60 150 l8 18 h20 l-16 12 l6 20 l-18 -12 l-18 12 l6 -20 l-16 -12 h20z" fill="#ffe27a" stroke="#111" stroke-width="2"/>${lab(210,222,'brave')}</svg>`
+};
+const GUIDE=`<svg viewBox="0 0 92 92" aria-hidden="true"><circle cx="46" cy="40" r="20" fill="#f1d2b6" stroke="#111" stroke-width="2"/><path d="M26 38 q0 -24 20 -24 q20 0 20 24" fill="#5a3a22"/><path d="M22 42 q0 -30 24 -30 q24 0 24 30" fill="none" stroke="#222" stroke-width="4"/><rect x="18" y="38" width="8" height="14" rx="3" fill="#222"/><rect x="66" y="38" width="8" height="14" rx="3" fill="#222"/><path d="M70 50 q0 14 -18 12" stroke="#222" stroke-width="3" fill="none"/><circle cx="39" cy="40" r="2.5"/><circle cx="53" cy="40" r="2.5"/><path d="M40 49 q6 5 12 0" stroke="#111" stroke-width="2" fill="none"/><path d="M16 92 q30 -36 60 0z" fill="${N}"/></svg>`;
+
+/* step-card icons */
+const IC={
+ listen:`<svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="27" fill="${N}"/><path d="M22 36 q-4 -4 0 -8 q4 -6 0 -10 q8 -6 14 2 q4 8 -4 12 q-4 2 -4 8 q-2 6 -8 2" fill="none" stroke="#fff" stroke-width="3"/><path d="M40 18 q6 10 0 20 M44 14 q9 14 0 28" stroke="#fff" stroke-width="2.5" fill="none"/></svg>`,
+ think:`<svg viewBox="0 0 56 56"><path d="M10 26 q-2 -14 12 -14 q6 -8 16 -2 q12 0 10 12 q6 10 -6 14 q-6 8 -16 2 q-14 2 -16 -12z" fill="#fff" stroke="${N}" stroke-width="3"/><circle cx="12" cy="46" r="4" fill="#fff" stroke="${N}" stroke-width="2"/><circle cx="6" cy="53" r="2" fill="${N}"/></svg>`,
+ say:`<svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="27" fill="${N}"/><circle cx="26" cy="24" r="9" fill="none" stroke="#fff" stroke-width="3"/><path d="M12 46 q14 -16 28 0" fill="none" stroke="#fff" stroke-width="3"/><path d="M38 20 q4 4 0 8 M42 16 q8 8 0 16" stroke="#fff" stroke-width="2.5" fill="none"/></svg>`
+};
+const ARROW=`<svg class="arrow" viewBox="0 0 62 40"><path d="M2 12 h34 v-10 l24 18 l-24 18 v-10 h-34z" fill="${'#ffd21f'}" stroke="#c0392b" stroke-width="2.5"/></svg>`;
+const stepCard=()=>`<div class="steps" id="steps">
+ <div class="step"><span class="n">1.</span>${IC.listen}${ARROW}</div>
+ <div class="step"><span class="n">2.</span>${IC.think}${ARROW}</div>
+ <div class="step"><span class="n">3.</span><span class="mini">● Record</span>${ARROW}</div>
+ <div class="step"><span class="n">4.</span>${IC.say}${ARROW}</div>
+ <div class="step"><span class="n">5.</span><span class="mini">■ Stop</span>${ARROW}</div></div>`;
+
+/* ---------- state ---------- */
+const $=id=>document.getElementById(id);
+const S={oneTry:true,frames:false,skip:false,rate:.85,name:'',on:TASKS.map(()=>true)};
+try{Object.assign(S,JSON.parse(localStorage.getItem('spkSet')||'{}'))}catch(e){}
+const saveSet=()=>{try{localStorage.setItem('spkSet',JSON.stringify(S))}catch(e){}};
+let IMGS={};try{IMGS=JSON.parse(localStorage.getItem('spkImgs')||'{}')}catch(e){}
+const saveImgs=()=>{try{localStorage.setItem('spkImgs',JSON.stringify(IMGS));return 'ok'}catch(e){return /quota/i.test(e&&e.name||'')?'full':'none'}};
+const NOSAVE='Added for now, but this window cannot save pictures. Download the file and open it in Chrome so pictures stay.';
+let screens=[],cur=0,recs={},stream=null,actx=null,an=null;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function build(){
+  screens=['name','mic','begin','next','steps'];
+  TASKS.forEach((t,i)=>{if(S.on[i]!==false)screens.push('t'+i)});
+  screens.push('done');
+}
+
+/* ---------- speech ---------- */
+function speak(text,onEnd){
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(text).replace(/\brecord\b/gi,'ree-cord'));u.rate=S.rate;u.lang='en-US';
+    const v=speechSynthesis.getVoices().find(v=>/en-US/.test(v.lang)&&/female|Samantha|Google US/i.test(v.name))||speechSynthesis.getVoices().find(v=>/en-US/.test(v.lang));
+    if(v)u.voice=v;u.onend=()=>onEnd&&onEnd();u.onerror=()=>onEnd&&onEnd();speechSynthesis.speak(u);
+  }catch(e){onEnd&&onEnd()}
+}
+
+/* ---------- microphone ---------- */
+async function getMic(){
+  if(stream)return stream;
+  stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  actx=new (window.AudioContext||window.webkitAudioContext)();
+  an=actx.createAnalyser();an.fftSize=1024;actx.createMediaStreamSource(stream).connect(an);
+  return stream;
+}
+const buf=new Uint8Array(1024);
+function level(){if(!an)return 0;an.getByteTimeDomainData(buf);let s=0;for(const b of buf){const v=(b-128)/128;s+=v*v}return Math.sqrt(s/buf.length)}
+function micError(){modal(`<h3>The microphone is not working.</h3><p>Check that the headset is plugged in. If Chrome asks, choose <b>Allow</b> for the microphone.</p><p>Please raise your hand and wait for your teacher.</p><button class="std fill" id="mok">OK</button>`);$('mok').onclick=closeModal}
+
+/* records for `secs`; onTick(level,elapsed); resolves {blob,heard} */
+let active=null;
+async function record(secs,onTick){
+  await getMic();if(actx.state==='suspended')await actx.resume();
+  const mr=new MediaRecorder(stream),chunks=[];let heard=0,t0=performance.now(),raf;
+  mr.ondataavailable=e=>chunks.push(e.data);
+  return new Promise(res=>{
+    const loop=()=>{const l=level(),el=(performance.now()-t0)/1000;if(l>.03)heard+=1;onTick&&onTick(l,el);if(el>=secs){stop();return}raf=requestAnimationFrame(loop)};
+    const stop=()=>{if(mr.state!=='inactive'){cancelAnimationFrame(raf);mr.stop()}};
+    mr.onstop=()=>{active=null;res({blob:new Blob(chunks,{type:mr.mimeType||'audio/webm'}),heard:heard>15})};
+    active={stop};mr.start();loop();
+  });
+}
+
+/* ---------- modal ---------- */
+function modal(h){$('mbox').innerHTML=h;$('modal').classList.add('show')}
+function closeModal(){$('modal').classList.remove('show')}
+
+/* ---------- navigation ---------- */
+function setNext(on){$('next').disabled=!(on||S.skip);$('next').classList.toggle('on',!!on)}
+function go(i){speechSynthesis.cancel();if(active)active.stop();cur=Math.max(0,Math.min(screens.length-1,i));render()}
+$('next').onclick=()=>go(cur+1);
+$('back').onclick=()=>go(cur-1);
+
+function render(){
+  const k=screens[cur],p=$('panel');
+  const taskScreens=screens.filter(s=>s[0]==='t'),ti=taskScreens.indexOf(k);
+  const pct=k==='done'?100:ti<0?0:Math.round(ti/taskScreens.length*100);
+  $('pct').textContent=pct;$('progI').style.width=pct+'%';
+  $('who').textContent=S.name||'Practice Student';
+  $('back').disabled=cur===0||k==='mic'&&!S.name&&false;
+  setNext(false);
+  $('barTitle').textContent=k==='mic'?'Microphone Check':k==='name'||k==='begin'?'Test Directions':'Speaking Practice';
+  if(k==='name')return rName(p);
+  if(k==='mic')return rMic(p);
+  if(k==='begin')return rBegin(p);
+  if(k==='next')return rNextLesson(p);
+  if(k==='steps')return rSteps(p);
+  if(k==='done')return rDone(p);
+  rTask(p,+k.slice(1));
+}
+
+function rName(p){
+  p.innerHTML=`<div class="center"><h2>Hi! What is your name?</h2>
+   <input id="nm" type="text" value="${esc(S.name)}" placeholder="Type your name" style="font:24px Arial;padding:10px;border:2px solid ${N};border-radius:6px;width:min(100%,360px);text-align:center">
+   <p class="note">Put on your headset. Then select <b>Next</b> →</p></div>`;
+  const nm=$('nm');nm.oninput=()=>{S.name=nm.value.trim();$('who').textContent=S.name||'Practice Student'};
+  setNext(true);
+}
+
+function rMic(p){
+  p.innerHTML=`<div class="center" style="text-align:left;align-items:stretch;max-width:520px;margin:0 auto">
+   <p>For the test, you will use a microphone.</p><p>Check that your microphone is working:</p>
+   <ol style="margin:0 0 4px"><li>Select <b>Record</b>.</li><li>You will have 6 seconds to speak.</li><li>Count out loud until the bar is full. You should fill all three stars.</li></ol>
+   <div class="meter"><i id="mfill"></i></div>
+   <div class="stars"><span class="star" id="s1">★</span><span class="star" id="s2">★</span><span class="star" id="s3">★</span></div>
+   <p id="mmsg" style="text-align:center;font-weight:700"></p>
+   <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap" id="mbtns"><button class="std fill recBtn" id="mrec"><span class="c" style="background:#fff"></span>Record</button></div></div>`;
+  $('mrec').onclick=async()=>{
+    $('mrec').disabled=true;let fill=0,last=0;
+    try{
+      const r=await record(6,(l,el)=>{const dt=el-last;last=el;if(l>.03)fill=Math.min(1,fill+dt/3.5);$('mfill').style.width=fill*100+'%';['s1','s2','s3'].forEach((s,i)=>$(s).classList.toggle('lit',fill>=(i+1)/3-.01))});
+      const ok=fill>=.99;
+      $('mmsg').innerHTML=ok?'You have filled enough stars.<br>Can you hear your recording?':'Speak louder! Try again.';
+      const url=URL.createObjectURL(r.blob);
+      $('mbtns').innerHTML=`<button class="std play" id="mplay">▶ Play Recording</button>${ok?'<button class="std" id="mheard">✓ I Heard My Recording</button>':''}<button class="std" id="mtry">✕ Try Again</button>`;
+      $('mplay').onclick=()=>new Audio(url).play().catch(()=>{});
+      $('mtry').onclick=()=>rMic(p);
+      if(ok)$('mheard').onclick=()=>go(cur+1);
+    }catch(e){$('mrec').disabled=false;micError()}
+  };
+}
+
+function rBegin(p){
+  p.innerHTML=`<div class="center"><p>Welcome to the Speaking Practice Test!<br>Select <b>Begin The Test</b> to get started.</p><button class="std fill" id="beg">Begin The Test</button></div>`;
+  $('beg').onclick=()=>go(cur+1);
+}
+
+function rNextLesson(p){
+  const t="You will take a Speaking test in English. First, you will learn how to take the Speaking test. Find the Next button at the top. When you can go to the next screen, the Next button turns from off to on. Now, select Next.";
+  p.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><h2>Speaking Practice</h2><button class="std play" id="pl">▶ Play</button></div>
+   <div style="flex:1"></div><div style="border:3px solid #a3262a;padding:12px 16px;font-weight:700;line-height:2">
+   You will take a Speaking test in English. First, you will learn how to take the Speaking test.<br>
+   Find the <b>Next</b> button <span style="border:1px solid #888;padding:0 8px">→</span> at the top.<br>
+   When you can go to the next screen, the Next button turns from off <span style="border:1px solid #888;padding:0 8px">→</span> to on <span style="background:${N};color:#fff;padding:0 8px">→</span>.<br>Now, select <b>Next</b>.</div>`;
+  const pl=()=>speak(t,()=>setNext(true));$('pl').onclick=pl;pl();
+}
+
+function rSteps(p){
+  const lines=["<b>Listen</b> to my question.","<b>Think</b> about what you want to say.","<b>Select Record</b> when you're ready to answer.","<b>Say</b> your answer. Speak clearly into the microphone. Do not whisper. Say as much as you can.","<b>Select Stop</b> when you are done. This means you are finished recording."];
+  const said=["Listen to my question.","Think about what you want to say.","Select Record when you're ready to answer.","Say your answer. Speak clearly into the microphone. Do not whisper. Say as much as you can.","Select Stop when you are done. This means you are finished recording."];
+  p.innerHTML=`<div style="display:flex;gap:16px;align-items:center"><h2 style="margin:0">Speaking Practice</h2><button class="std play" id="pl">▶ Play</button></div>
+   <div class="grid" style="margin-top:12px"><div><div class="guide">${GUIDE}</div><div class="qtext" id="qt"><p>Hi! I will lead you through the Speaking Practice.</p><p>I will ask you questions. You will record your answers.</p><p>Find the picture. It shows how to record your answers.</p></div></div>${stepCard()}</div>`;
+  const steps=[...document.querySelectorAll('.step')];
+  const run=()=>{steps.forEach(s=>s.classList.remove('point'));
+    speak("Hi! I will lead you through the Speaking Practice. I will ask you questions. You will record your answers. Find the picture. It shows how to record your answers.",()=>{
+      $('qt').innerHTML='<ol style="padding-left:22px;margin:0">'+lines.map(l=>`<li style="margin-bottom:6px">${l}</li>`).join('')+'</ol>';
+      let i=0;const nx=()=>{steps.forEach(s=>s.classList.remove('point'));if(i>=5){steps[4].classList.add('point');setNext(true);return}steps[i].classList.add('point');speak(said[i],()=>{i++;setTimeout(nx,400)})};nx();
+    })};
+  $('pl').onclick=run;run();
+}
+
+function rTask(p,i){
+  const t=TASKS[i],had=recs[t.id];
+  p.innerHTML=`<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><h2 style="margin:0">${t.practice?'Speaking Practice':esc(t.title)}</h2><button class="std play" id="pl">▶ Play</button></div>
+   <div class="grid" style="margin-top:12px"><div><div class="guide">${GUIDE}</div><div class="qtext">${t.show.map(s=>`<p>${s}</p>`).join('')}</div>
+   ${S.frames?`<div class="frame"><b>Sentence helper</b>${esc(t.frame)}</div>`:''}</div>
+   ${IMGS[t.id]?`<div class="pic"><img src="${IMGS[t.id]}" alt=""></div>`:t.pic?`<div class="pic">${PICS[t.pic]}</div>`:stepCard()}</div>
+   <div class="recbar"><div class="note" id="rnote">Select Record. You will have ${t.sec} seconds to speak.</div>
+   <div class="recrow" style="margin-top:6px"><div class="dot"><i id="lv"></i></div><button class="std recBtn" id="rec" disabled><span class="c"></span>Record</button><span class="timer" id="tm"></span><span id="after"></span></div></div>`;
+  const rec=$('rec');let played=false;
+  const canRec=()=>!(S.oneTry&&recs[t.id]);
+  const pl=()=>{rec.disabled=!(S.skip&&canRec());speak(t.say,()=>{played=true;if(canRec())rec.disabled=false;})};
+  $('pl').onclick=pl;
+  if(had)showAfter(t);else pl();
+  rec.onclick=async()=>{
+    if(rec.classList.contains('stop')){active&&active.stop();return}
+    rec.classList.add('stop');rec.innerHTML='<span class="c"></span>Stop';$('pl').disabled=true;$('back').disabled=true;
+    $('rnote').textContent='Recording… Speak clearly into the microphone. Select Stop when you are done.';
+    try{
+      const r=await record(t.sec,(l,el)=>{$('lv').style.height=Math.min(100,l*600)+'%';$('tm').textContent=Math.max(0,Math.ceil(t.sec-el))});
+      rec.classList.remove('stop');rec.innerHTML='<span class="c"></span>Record';$('lv').style.height=0;$('tm').textContent='';$('pl').disabled=false;$('back').disabled=false;
+      if(!r.heard){
+        modal(`<h3>We're sorry, but we didn't hear your recording.</h3><p>Speak louder, close to the microphone. Let's try that one again.</p><button class="std fill" id="mok">OK</button>`);
+        $('mok').onclick=()=>{closeModal();rec.disabled=false};return;
+      }
+      recs[t.id]={url:URL.createObjectURL(r.blob),blob:r.blob,title:t.title};
+      showAfter(t);
+    }catch(e){rec.classList.remove('stop');rec.innerHTML='<span class="c"></span>Record';$('pl').disabled=false;$('back').disabled=false;micError()}
+  };
+  function showAfter(t){
+    rec.disabled=S.oneTry;
+    $('rnote').innerHTML=S.oneTry?'<b>Your answer is saved.</b> Select <b>Next</b> →':'<b>Your answer is saved.</b> Listen to it, or select Record to try again. Then select <b>Next</b> →';
+    $('after').innerHTML=S.oneTry?'':`<button class="std play" id="me">▶ Hear Me</button>`;
+    if(!S.oneTry)$('me').onclick=()=>new Audio(recs[t.id].url).play().catch(()=>{});
+    setNext(true);
+  }
+}
+
+function rDone(p){
+  const n=Object.keys(recs).length;
+  p.innerHTML=`<div class="center"><h2>You are finished! Great speaking!</h2><p>You answered ${n} question${n===1?'':'s'}.</p><p>Take off your headset and raise your hand.</p>
+   <button class="std" id="tview">Teacher: listen to answers</button></div>`;
+  $('tview').onclick=review;
+}
+
+function review(){
+  const nm=(S.name||'student').replace(/[^\w-]+/g,'_');
+  const rows=TASKS.filter(t=>recs[t.id]).map(t=>`<tr><td>${esc(t.title)}</td><td><audio controls src="${recs[t.id].url}"></audio></td><td><a href="${recs[t.id].url}" download="${nm}_${t.id}.webm">Save</a></td></tr>`).join('');
+  modal(`<h3>${esc(S.name||'Student')}'s answers</h3>${rows?`<table class="review">${rows}</table>`:'<p>No recordings yet.</p>'}
+   <p class="note">Recordings stay only until this page is closed or reset. Use <b>Save</b> to keep one.</p>
+   <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="std" id="cls">Close</button><button class="std fill" id="nxt">Start next student</button></div>`);
+  $('cls').onclick=closeModal;
+  $('nxt').onclick=()=>{closeModal();recs={};S.name='';go(0)};
+}
+
+/* ---------- teacher settings ---------- */
+$('gear').onclick=()=>openSet();
+function openSet(){
+  modal(`<h3>Teacher settings</h3><div class="set">
+   <label><input type="checkbox" id="o1" ${S.oneTry?'checked':''}> One try only (like the real test)</label>
+   <label><input type="checkbox" id="o4" ${S.skip?'checked':''}> Skip mode (Next is always on, Record works right away)</label>
+   <label><input type="checkbox" id="o2" ${S.frames?'checked':''}> Show sentence helpers</label>
+   <label>Voice speed <select id="o3">${[[.7,'Slow'],[.85,'Medium'],[1,'Normal']].map(([v,l])=>`<option value="${v}" ${S.rate==v?'selected':''}>${l}</option>`).join('')}</select></label>
+   <b>Pictures</b> <span style="font-size:14px">(drag a picture onto a row, or click Add picture; it replaces the drawing)</span><div id="plist"></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0"><button class="fbtn" id="pkSave">Save picture pack</button><label class="fbtn">Load picture pack<input type="file" id="pkLoad" accept=".json,application/json" hidden></label></div><p style="font-size:13px;margin:0">Use a picture pack to copy your pictures to another computer.</p><p id="pmsg" style="font-size:14px;color:#a3262a;margin:4px 0"></p>
+   <b>Questions to include</b><div class="tasks">${TASKS.map((t,i)=>`<label><input type="checkbox" data-i="${i}" ${S.on[i]!==false?'checked':''}> ${esc(t.title)}</label>`).join('')}</div></div>
+   <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px"><button class="std" id="rv">Listen to answers</button><button class="std" id="skip">Skip to questions</button><button class="std fill" id="ok">Done</button></div>`);
+  const plist=()=>{$('plist').innerHTML=TASKS.map(t=>`<div class="prow" data-id="${t.id}">${IMGS[t.id]?`<img class="thumb" src="${IMGS[t.id]}" alt="">`:'<i class="thumb" style="display:inline-block"></i>'}<span>${esc(t.title)}</span><label class="fbtn">${IMGS[t.id]?'Change':'Add picture'}<input type="file" accept="image/*" data-id="${t.id}" hidden></label>${IMGS[t.id]?`<button class="fbtn" data-rm="${t.id}">Remove</button>`:''}</div>`).join('');
+    const addImg=(id,file)=>{if(!file||(file.type&&!/^image\//.test(file.type))){$('pmsg').textContent='Please use a picture file (PNG, JPG or GIF).';return}const im=new Image();im.onload=()=>{const k=Math.min(1,600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);const old=IMGS[id];IMGS[id]=c.toDataURL('image/jpeg',.85);URL.revokeObjectURL(im.src);const sv=saveImgs();if(sv==='full'){if(old)IMGS[id]=old;else delete IMGS[id];$('pmsg').textContent='Not enough space to save that picture. Remove one or use a smaller picture.'}else if(sv==='none')$('pmsg').textContent=NOSAVE;else $('pmsg').textContent='';plist()};im.onerror=()=>{$('pmsg').textContent='That file could not be opened as a picture.'};im.src=URL.createObjectURL(file)};
+    $('plist').querySelectorAll('input[type=file]').forEach(f=>f.onchange=()=>addImg(f.dataset.id,f.files[0]));
+    $('plist').querySelectorAll('.prow').forEach(r=>{r.ondragover=e=>{e.preventDefault();r.classList.add('drop')};r.ondragleave=()=>r.classList.remove('drop');r.ondrop=e=>{e.preventDefault();r.classList.remove('drop');addImg(r.dataset.id,e.dataTransfer.files[0])}});
+    $('plist').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{delete IMGS[b.dataset.rm];saveImgs();plist()});
+  };plist();
+  $('pkSave').onclick=()=>{const n=Object.keys(IMGS).length;if(!n){$('pmsg').textContent='Add some pictures first.';return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({speakingPractice:1,imgs:IMGS})],{type:'application/json'}));a.download='Speaking Practice pictures.json';document.body.appendChild(a);a.click();a.remove();
+    $('pmsg').textContent='Picture pack saved to Downloads. On another computer, choose Load picture pack.'};
+  $('pkLoad').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{let d;try{d=JSON.parse(t)}catch(x){}
+    if(!d||!d.imgs||typeof d.imgs!=='object'){$('pmsg').textContent='That is not a picture pack file.';return}
+    const ids=TASKS.map(t=>t.id);let n=0;for(const[k,v]of Object.entries(d.imgs))if(ids.includes(k)&&typeof v==='string'&&v.startsWith('data:image/')){IMGS[k]=v;n++}
+    const sv=saveImgs();$('pmsg').textContent=sv==='none'?NOSAVE:sv==='full'?'Not enough space to save all the pictures.':`Loaded ${n} picture${n===1?'':'s'}.`;plist()})};
+  $('rv').onclick=review;
+  $('skip').onclick=()=>{apply();closeModal();go(screens.findIndex(s=>s[0]==='t'))};
+  const apply=()=>{S.oneTry=$('o1').checked;S.skip=$('o4').checked;S.frames=$('o2').checked;S.rate=+$('o3').value;document.querySelectorAll('.tasks input').forEach(c=>S.on[+c.dataset.i]=c.checked);saveSet();const k=screens[cur];build();cur=Math.max(0,screens.indexOf(k));};
+  $('ok').onclick=()=>{apply();closeModal();render()};
+}
+
+window.addEventListener('dragover',e=>e.preventDefault());window.addEventListener('drop',e=>e.preventDefault());
+speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{};
+build();render();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home Speaking Practice</title>
+<style>
+/* VOICE: calm, plain, test-like so test day feels familiar
+   IDEA: practice copy of the Grades 1-3 speaking test: guide + model student, two pictures, timed Record/Stop
+   PICTURE: scene drawings (light and shadows, Pokémon Day) beside the guide's words
+   COLOUR and TYPE: navy #0b2d5b, white panel, grey gutters, yellow arrow; Arial
+   LAYOUT: header, tool row, framed panel: words left, pictures right, Record bar at bottom */
+:root{--navy:#0b2d5b;--gut:#aeb4c0;--soft:#eef0f3}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--gut);color:#111;font:18px/1.45 Arial,Helvetica,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.app{max-width:1100px;margin:0 auto;background:#fff;min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:12px;padding:8px 16px}
+header .who b{display:block;font-size:20px}header .who span{font-size:15px}
+header .mid{flex:1;text-align:center;font-weight:800;font-size:22px;color:var(--navy)}
+.phelp{font:700 17px Arial;border:0;border-radius:24px;background:#f2b705;color:#111;padding:10px 16px;cursor:pointer;min-height:46px;display:inline-flex;gap:8px;align-items:center;box-shadow:0 2px 0 #b08400}
+.phelp span{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#111;color:#f2b705}
+@media(max-width:600px){header .mid{display:none}header{justify-content:space-between}}
+.ico{width:40px;height:40px;border-radius:50%;border:0;background:var(--navy);color:#fff;font:700 18px Arial;cursor:pointer}
+.bar{background:var(--navy);color:#fff;font-size:15px;padding:4px 16px;display:flex;align-items:center;gap:10px}
+.prog{flex:0 0 200px;height:12px;background:#fff;border-radius:2px;overflow:hidden}.prog i{display:block;height:100%;width:0;background:#4fa3ff}
+.tools{display:flex;gap:8px;padding:8px 16px;border-bottom:1px solid #ccd}
+.nav{width:52px;height:46px;border:0;border-radius:6px;background:var(--soft);font-size:26px;cursor:pointer;color:#333}
+.nav:disabled{opacity:.35;cursor:default}
+.nav.on{background:var(--navy);color:#fff}
+main{flex:1;padding:14px 16px 18px;display:flex}
+.panel{flex:1;border:3px solid var(--navy);padding:16px 20px;display:flex;flex-direction:column}
+.panel h2{margin:0;font-size:22px}
+button.std{font:700 18px Arial;padding:10px 20px;border:2px solid var(--navy);background:#fff;color:var(--navy);border-radius:6px;cursor:pointer;min-height:48px}
+button.std.fill{background:var(--navy);color:#fff}
+button.std:disabled{opacity:.35;cursor:default}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:16px}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="who"><b>Speaking</b><span id="who">Practice Student</span></div>
+  <div class="mid">Home Speaking Practice</div>
+  <button class="phelp" id="gear"><span>?</span> Parent Help</button>
+</header>
+<div class="bar"><span id="barTitle">Microphone Check</span><span style="flex:1"></span><span>Progress: <span id="pct">0</span>%</span><div class="prog"><i id="progI"></i></div></div>
+<div class="tools"><button class="nav" id="back" aria-label="Back">←</button><button class="nav" id="next" aria-label="Next" disabled>→</button></div>
+
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:22px;flex:1;margin-top:10px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.avs{display:flex;gap:10px;margin-bottom:12px}
+.avs svg{width:84px;height:84px;border:3px solid #111;background:#f4f7fb}
+.words p{margin:0 0 12px}.words ol{margin:0;padding-left:22px}.words li{margin-bottom:6px}
+.helper{margin-top:6px;padding:10px 12px;border:2px dashed #888;border-radius:8px;font-size:17px;background:#fafafa}
+.helper b{display:block;font-size:13px;color:#555}
+.pics{display:grid;gap:8px;align-content:start}
+.pics svg,.pics img{width:100%;height:auto;display:block;border:1px solid #ccd}
+.pics.two{max-width:440px;justify-self:center;width:100%}
+.pics.two img{max-height:200px}
+.pics img{max-height:260px;object-fit:contain;background:#fff}
+.card{border:3px solid #111;border-radius:28px;padding:12px 18px;display:grid;gap:2px;justify-self:center;align-self:start;width:min(100%,300px)}
+.row{display:grid;grid-template-columns:26px 1fr;align-items:center;gap:10px;min-height:60px;position:relative}
+.row svg.i{width:54px;height:54px;justify-self:center}
+.mini{justify-self:center;border:2px solid var(--navy);border-radius:4px;padding:3px 10px;font-size:14px;font-weight:700;color:var(--navy)}
+.srow{display:flex;align-items:center;gap:12px;min-height:56px;position:relative}
+.srow .mini{justify-self:auto}
+.arrow{position:absolute;left:-74px;top:50%;transform:translateY(-50%);width:62px;display:none}
+.point .arrow{display:block;animation:nudge .6s infinite alternate}
+@keyframes nudge{to{transform:translate(8px,-50%)}}
+.recbar{margin-top:12px;border-top:1px solid #ccd;padding-top:8px}
+.recrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:4px}
+.ind{width:36px;height:36px;flex:none}
+.recBtn{display:inline-flex;align-items:center;gap:8px}
+.recBtn .c{width:16px;height:16px;border-radius:50%;background:var(--navy)}
+.recBtn.stop .c{border-radius:2px}
+.fin{font-weight:700}
+.note{font-size:16px}
+</style>
+<main><div class="panel" id="panel"></div></main>
+</div>
+
+<style>
+.modal{position:fixed;inset:0;background:#0006;display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.modal.show{display:flex}
+.box{background:#fff;border:2px solid #555;max-width:580px;width:100%;padding:22px;text-align:center;max-height:90vh;overflow:auto}
+.box h3{margin:0 0 8px}
+.set{text-align:left;font-size:16px}
+.set label{display:flex;gap:10px;align-items:center;margin:8px 0}
+.set input[type=checkbox]{width:22px;height:22px;flex:none}
+.set select{font:16px Arial;padding:6px}
+.prow{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:15px;flex-wrap:wrap;border:2px dashed transparent;border-radius:6px;padding:2px 4px}
+.prow.drop{border-color:#0b2d5b;background:#e6f0fb}
+.prow span{flex:1;min-width:140px}
+.thumb{width:44px;height:44px;object-fit:contain;border:1px solid #ccc;border-radius:4px;flex:none;display:inline-block}
+.langs{border:2px solid #f2b705;background:#fff8e0;border-radius:12px;padding:10px 12px;max-width:640px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:6px}
+.chip{font:600 16px Arial;padding:8px 12px;border:2px solid #0b2d5b;border-radius:20px;background:#fff;color:#0b2d5b;cursor:pointer;min-height:40px}
+.chip.on{background:#0b2d5b;color:#fff}
+.hbox{text-align:start}.hbox h3{text-align:center}.hbox ol{padding-inline-start:22px}.hbox li{margin-bottom:6px}
+.tipbox{background:#fff8e0;border-inline-start:5px solid #f2b705;padding:10px 12px;margin:10px 0;border-radius:6px}
+.fbtn{font:700 14px Arial;padding:6px 10px;border:2px solid #0b2d5b;border-radius:5px;color:#0b2d5b;cursor:pointer;background:#fff}
+.stars{display:flex;justify-content:space-between;width:min(100%,380px);margin:0 auto}
+.meter{width:min(100%,380px);height:26px;border:2px solid #345;border-radius:4px;background:#e8eef6;overflow:hidden;margin:0 auto}
+.meter i{display:block;height:100%;width:0;background:#7fb2e5;transition:width .1s}
+.star{font-size:34px;color:#bbb}.star.lit{color:#d9a400}
+.review{width:100%;border-collapse:collapse;font-size:15px;text-align:left}
+.review td{border-bottom:1px solid #ddd;padding:6px}
+.review audio{height:36px;max-width:220px}
+</style>
+<div class="modal" id="modal"><div class="box" id="mbox"></div></div>
+
+<script>
+{
+const N='#0b2d5b';
+/* ---------- drawing helpers ---------- */
+const T=(x,y,t,s=16,f='#111')=>`<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle" font-family="Arial" font-weight="700" fill="${f}">${t}</text>`;
+const kid=(x,y,shirt,hair,skin='#e9c29f',arm='down')=>{
+  const arms=arm==='up'?`<path d="M${x-11} ${y-60} l-14 -22 M${x+11} ${y-60} l14 -22"/>`:arm==='out'?`<path d="M${x-11} ${y-60} l-18 8 M${x+11} ${y-60} l22 -6"/>`:arm==='run'?`<path d="M${x-11} ${y-60} l-16 14 M${x+11} ${y-60} l16 -14"/>`:`<path d="M${x-11} ${y-60} l-8 24 M${x+11} ${y-60} l8 24"/>`;
+  const legs=arm==='run'?`<path d="M${x-5} ${y-30} l-14 30 M${x+5} ${y-30} l16 26"/>`:`<path d="M${x-6} ${y-30} v30 M${x+6} ${y-30} v30"/>`;
+  return `<g stroke="#111" stroke-width="2.5" stroke-linecap="round">${legs}${arms}<rect x="${x-11}" y="${y-64}" width="22" height="36" rx="6" fill="${shirt}"/><circle cx="${x}" cy="${y-78}" r="13" fill="${skin}"/><path d="M${x-13} ${y-80} q2 -14 13 -14 q11 0 13 14 q-6 -6 -13 -5 q-8 0 -13 5z" fill="${hair}"/></g>`};
+const critter=(x,y,s=1,f='#fff',st='#111')=>`<g transform="translate(${x} ${y}) scale(${s})" stroke="${st}" stroke-width="3"><ellipse cx="0" cy="0" rx="26" ry="30" fill="${f}"/><path d="M-18 -22 L-26 -52 L-6 -28 M18 -22 L26 -52 L6 -28" fill="${f}"/>${f==='#fff'?'<circle cx="-9" cy="-6" r="3" fill="#111"/><circle cx="9" cy="-6" r="3" fill="#111"/>':''}</g>`;
+const sun=(x,y,r=24)=>`<g stroke="#c99a00" stroke-width="3"><circle cx="${x}" cy="${y}" r="${r}" fill="#ffd84d"/>${[...Array(8)].map((_,i)=>{const a=i*Math.PI/4;return`<line x1="${x+Math.cos(a)*(r+5)}" y1="${y+Math.sin(a)*(r+5)}" x2="${x+Math.cos(a)*(r+15)}" y2="${y+Math.sin(a)*(r+15)}"/>`}).join('')}</g>`;
+const star=(x,y,r,f)=>`<path d="${[...Array(10)].map((_,i)=>{const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;return(i?'L':'M')+(x+Math.cos(a)*rr).toFixed(1)+' '+(y+Math.sin(a)*rr).toFixed(1)}).join(' ')}z" fill="${f}" stroke="#111" stroke-width="2"/>`;
+const tree=(x,y)=>`<rect x="${x-7}" y="${y-60}" width="14" height="60" fill="#8a5a33" stroke="#111" stroke-width="2"/><circle cx="${x}" cy="${y-80}" r="34" fill="#5aa24a" stroke="#111" stroke-width="2"/>`;
+const dog=(x,y,s=1,f='#c8915a')=>`<g transform="translate(${x} ${y}) scale(${s})" stroke="#111" stroke-width="2.5"><path d="M30 -36 q16 -8 16 -26" fill="none"/><path d="M-24 -18 v18 M-12 -16 v16 M14 -16 v16 M26 -18 v18"/><ellipse cx="0" cy="-30" rx="34" ry="16" fill="${f}"/><circle cx="-36" cy="-48" r="15" fill="${f}"/><ellipse cx="-50" cy="-43" rx="9" ry="7" fill="${f}"/><circle cx="-57" cy="-45" r="2.5" fill="#111"/><circle cx="-38" cy="-52" r="2.5" fill="#111" stroke="none"/><path d="M-30 -60 q12 2 8 22 q-10 -6 -8 -22z" fill="#6b4425"/></g>`;
+const cat=(x,y,s=1,f='#9a9a9a')=>`<g transform="translate(${x} ${y}) scale(${s})" stroke="#111" stroke-width="2.5"><path d="M14 -6 q24 -4 20 -30" fill="none"/><ellipse cx="0" cy="-22" rx="16" ry="22" fill="${f}"/><path d="M-12 -60 l2 -16 l9 10z M12 -60 l-2 -16 l-9 10z" fill="${f}"/><circle cx="0" cy="-52" r="14" fill="${f}"/><circle cx="-5" cy="-54" r="2" fill="#111" stroke="none"/><circle cx="5" cy="-54" r="2" fill="#111" stroke="none"/><path d="M-3 -48 l3 3 l3 -3"/></g>`;
+const bowl=(x,y,f='#3d7be5',fill='#8a5a33')=>`<path d="M${x-22} ${y-14} h44 q-4 14 -22 14 q-18 0 -22 -14z" fill="${f}" stroke="#111" stroke-width="2.5"/><ellipse cx="${x}" cy="${y-14}" rx="22" ry="4" fill="${fill}" stroke="#111" stroke-width="2"/>`;
+const fish=(x,y,f)=>`<g stroke="#111" stroke-width="2"><path d="M${x+14} ${y} l12 -9 v18z" fill="${f}"/><ellipse cx="${x}" cy="${y}" rx="16" ry="10" fill="${f}"/><circle cx="${x-8}" cy="${y-2}" r="2" fill="#111" stroke="none"/></g>`;
+const pizza=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#e7b76a" stroke="#111" stroke-width="2.5"/><circle cx="${x}" cy="${y}" r="${r*.8}" fill="#d9442b"/>${[[.3,.2],[-.4,.1],[.1,-.45],[-.1,.45],[.45,-.3],[-.35,-.4]].map(([a,b])=>`<circle cx="${x+a*r}" cy="${y+b*r}" r="${r*.12}" fill="#ffd84d"/>`).join('')}`;
+const V='viewBox="0 0 480 240" xmlns="http://www.w3.org/2000/svg"';
+const PICS={
+ feedDog:`<svg ${V}><rect width="480" height="240" fill="#f3efe6"/><rect y="190" width="480" height="50" fill="#d9c7a6"/>${kid(140,225,'#e5533d','#3b2416','#c98e62','out')}<rect x="160" y="140" width="26" height="34" rx="3" fill="#fff" stroke="#111" stroke-width="2.5" transform="rotate(35 173 157)"/><path d="M188 176 l14 14" stroke="#8a5a33" stroke-width="4" stroke-dasharray="3 5"/>${bowl(222,222,'#e5533d')}${dog(330,222,1.2)}<path d="M392 150 l14 -6 M394 162 l16 0" stroke="#111" stroke-width="2.5"/></svg>`,
+ waterCat:`<svg ${V}><rect width="480" height="240" fill="#e6eef6"/><rect y="190" width="480" height="50" fill="#b9a58a"/><rect x="330" y="60" width="110" height="80" fill="#cfe8fb" stroke="#111" stroke-width="3"/><path d="M385 60 v80 M330 100 h110" stroke="#111" stroke-width="2"/>${kid(150,225,'#2f9e6a','#1c1c1c','#e9c29f','out')}<path d="M176 156 h22 l-4 26 h-14z" fill="#fff" stroke="#111" stroke-width="2.5"/><path d="M198 168 q14 10 30 36" stroke="#3d7be5" stroke-width="3" fill="none" stroke-dasharray="4 4"/>${bowl(236,222,'#7d4ad1','#7fb2e5')}${cat(310,222,1.25)}<circle cx="400" cy="215" r="12" fill="#e5533d" stroke="#111" stroke-width="2"/><path d="M390 210 q10 6 20 0 M392 220 q8 -6 16 0" stroke="#111" stroke-width="1.5" fill="none"/></svg>`,
+ pizzaMake:`<svg ${V}><rect width="480" height="240" fill="#f3efe6"/><g stroke="#111" stroke-width="2"><rect x="8" y="44" width="150" height="180" fill="#fff"/><rect x="165" y="44" width="150" height="180" fill="#fff"/><rect x="322" y="44" width="150" height="180" fill="#fff"/></g><ellipse cx="83" cy="160" rx="52" ry="30" fill="#f3d9a6" stroke="#111" stroke-width="2.5"/><g stroke="#111" stroke-width="2.5"><rect x="38" y="104" width="90" height="16" rx="8" fill="#d8b07a"/><path d="M38 112 h-14 M128 112 h14" stroke-width="5"/></g>${pizza(240,150,48)}<path d="M290 70 l-22 40" stroke="#8a5a33" stroke-width="5"/><g stroke="#111" stroke-width="2.5"><rect x="340" y="80" width="114" height="120" rx="6" fill="#777"/><rect x="352" y="112" width="90" height="70" fill="#3b2b1f"/><circle cx="356" cy="94" r="5" fill="#ddd"/><circle cx="374" cy="94" r="5" fill="#ddd"/></g><g opacity=".9">${pizza(397,160,26)}</g><path d="M372 128 q6 -8 0 -14 M398 128 q6 -8 0 -14 M424 128 q6 -8 0 -14" stroke="#ffb347" stroke-width="3" fill="none"/>${T(83,32,'First',18)}${T(240,32,'Then',18)}${T(397,32,'Finally',18)}</svg>`,
+ pizzaEat:`<svg ${V}><rect width="480" height="240" fill="#f6ead8"/><rect x="330" y="30" width="110" height="70" fill="#cfe8fb" stroke="#111" stroke-width="3"/><g transform="translate(110 210) scale(1.3) translate(-110 -210)">${kid(110,210,'#3d7be5','#3b2416','#8d5a3b','down')}</g>${kid(240,200,'#ffd84d','#1c1c1c','#8d5a3b','up')}<g transform="translate(370 210) scale(1.3) translate(-370 -210)">${kid(370,210,'#e5533d','#d9a23a','#8d5a3b','down')}</g><rect x="40" y="168" width="400" height="16" fill="#b07a4a" stroke="#111" stroke-width="2"/><path d="M70 184 v56 M410 184 v56" stroke="#111" stroke-width="6"/><ellipse cx="240" cy="166" rx="62" ry="12" fill="#fff" stroke="#111" stroke-width="2"/><g transform="translate(240 160) scale(1 .3) translate(-240 -160)">${pizza(240,160,52)}</g><path d="M210 92 l14 -10 l-4 18z" fill="#e7b76a" stroke="#111" stroke-width="2"/></svg>`,
+ petDog:`<svg ${V}><rect width="480" height="240" fill="#cfe8fb"/><rect y="150" width="480" height="90" fill="#a8d68a"/>${sun(420,45)}${tree(70,170)}${kid(200,215,'#7d4ad1','#1c1c1c','#e9c29f','out')}<path d="M222 160 q40 10 60 38" stroke="#e5533d" stroke-width="3" fill="none"/>${dog(330,222,1.1,'#e0c08a')}${T(240,32,'Dog',24)}</svg>`,
+ petFish:`<svg ${V}><rect width="480" height="240" fill="#efe7da"/><rect y="200" width="480" height="40" fill="#c9a77d"/><rect x="90" y="170" width="300" height="30" fill="#8a5a33" stroke="#111" stroke-width="2"/><rect x="110" y="62" width="260" height="108" fill="#bfe3f5" stroke="#111" stroke-width="3"/><path d="M110 76 h260" stroke="#7fb2e5" stroke-width="3"/><path d="M140 170 q-10 -30 4 -58 M160 170 q12 -26 0 -50 M330 170 q-12 -32 6 -60" stroke="#2f9e6a" stroke-width="5" fill="none"/>${fish(220,110,'#f28c28')}${fish(290,140,'#ffd84d')}${fish(250,150,'#e5533d')}<rect x="200" y="160" width="80" height="10" fill="#d9c7a6"/>${T(240,40,'Fish',24)}</svg>`
+};
+const PICNAMES={feedDog:'Girl feeding a dog',waterCat:'Boy giving a cat water',pizzaMake:'Making pizza',pizzaEat:'Family eating pizza',petDog:'Pet choice: dog',petFish:'Pet choice: fish'};
+const AV={
+ g:`<svg viewBox="0 0 92 92" aria-label="Guide"><circle cx="46" cy="40" r="20" fill="#f1d2b6" stroke="#111" stroke-width="2"/><path d="M26 38 q0 -24 20 -24 q20 0 20 24" fill="#5a3a22"/><path d="M22 42 q0 -30 24 -30 q24 0 24 30" fill="none" stroke="#222" stroke-width="4"/><rect x="18" y="38" width="8" height="14" rx="3" fill="#222"/><rect x="66" y="38" width="8" height="14" rx="3" fill="#222"/><path d="M70 50 q0 14 -18 12" stroke="#222" stroke-width="3" fill="none"/><circle cx="39" cy="40" r="2.5"/><circle cx="53" cy="40" r="2.5"/><path d="M40 49 q6 5 12 0" stroke="#111" stroke-width="2" fill="none"/><path d="M16 92 q30 -36 60 0z" fill="${N}"/></svg>`,
+ s:`<svg viewBox="0 0 92 92" aria-label="Leo"><circle cx="46" cy="44" r="18" fill="#c98e62" stroke="#111" stroke-width="2"/><path d="M28 40 q2 -20 18 -20 q16 0 18 20 q-8 -8 -18 -7 q-10 0 -18 7z" fill="#1c1c1c"/><path d="M24 46 q0 -30 22 -30 q22 0 22 30" fill="none" stroke="#222" stroke-width="4"/><rect x="20" y="42" width="8" height="13" rx="3" fill="#222"/><rect x="64" y="42" width="8" height="13" rx="3" fill="#222"/><circle cx="40" cy="44" r="2.5"/><circle cx="52" cy="44" r="2.5"/><path d="M40 52 q6 5 12 0" stroke="#111" stroke-width="2" fill="none"/><path d="M18 92 q28 -32 56 0z" fill="#2f9e6a"/></svg>`};
+const IC={
+ listen:`<svg class="i" viewBox="0 0 56 56"><circle cx="28" cy="28" r="27" fill="${N}"/><path d="M22 36 q-4 -4 0 -8 q4 -6 0 -10 q8 -6 14 2 q4 8 -4 12 q-4 2 -4 8 q-2 6 -8 2" fill="none" stroke="#fff" stroke-width="3"/><path d="M40 18 q6 10 0 20 M44 14 q9 14 0 28" stroke="#fff" stroke-width="2.5" fill="none"/></svg>`,
+ think:`<svg class="i" viewBox="0 0 56 56"><path d="M10 26 q-2 -14 12 -14 q6 -8 16 -2 q12 0 10 12 q6 10 -6 14 q-6 8 -16 2 q-14 2 -16 -12z" fill="#fff" stroke="${N}" stroke-width="3"/><circle cx="12" cy="46" r="4" fill="#fff" stroke="${N}" stroke-width="2"/></svg>`,
+ say:`<svg class="i" viewBox="0 0 56 56"><circle cx="28" cy="28" r="27" fill="${N}"/><circle cx="26" cy="24" r="9" fill="none" stroke="#fff" stroke-width="3"/><path d="M12 46 q14 -16 28 0" fill="none" stroke="#fff" stroke-width="3"/><path d="M38 20 q4 4 0 8 M42 16 q8 8 0 16" stroke="#fff" stroke-width="2.5" fill="none"/></svg>`};
+const ARROW=`<svg class="arrow" viewBox="0 0 62 40"><path d="M2 12 h34 v-10 l24 18 l-24 18 v-10 h-34z" fill="#ffd21f" stroke="#c0392b" stroke-width="2.5"/></svg>`;
+/* record status shapes: ready, rec, warn (octagon), fill (octagon going red), done */
+const OCT=r=>[...Array(8)].map((_,i)=>{const a=Math.PI/8+i*Math.PI/4;return(18+Math.cos(a)*r).toFixed(1)+','+(18+Math.sin(a)*r).toFixed(1)}).join(' ');
+function ind(state,f=0){
+  if(state==='ready')return`<svg class="ind" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="#fff" stroke="#777" stroke-width="2"/></svg>`;
+  if(state==='rec')return`<svg class="ind" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="#1e6b2a" stroke="#111" stroke-width="2"/></svg>`;
+  if(state==='done')return`<svg class="ind" viewBox="0 0 36 36"><polygon points="${OCT(16)}" fill="#c0392b" stroke="#111" stroke-width="2"/></svg>`;
+  const a=f*2*Math.PI,x=18+16*Math.sin(a),y=18-16*Math.cos(a);
+  const wedge=f<=0?'':f>=1?`<circle cx="18" cy="18" r="16" fill="#c0392b"/>`:`<path d="M18 18 L18 2 A16 16 0 ${f>.5?1:0} 1 ${x.toFixed(1)} ${y.toFixed(1)} Z" fill="#c0392b"/>`;
+  return`<svg class="ind" viewBox="0 0 36 36"><defs><clipPath id="oc"><polygon points="${OCT(16)}"/></clipPath></defs><polygon points="${OCT(16)}" fill="#fff"/><g clip-path="url(#oc)">${wedge}</g><polygon points="${OCT(16)}" fill="none" stroke="#111" stroke-width="2"/></svg>`;
+}
+const stepCard=()=>`<div class="card"><div class="row"><b>1.</b>${IC.listen}${ARROW}</div><div class="row"><b>2.</b>${IC.think}${ARROW}</div><div class="row"><b>3.</b><span class="mini">● Record</span>${ARROW}</div><div class="row"><b>4.</b>${IC.say}${ARROW}</div><div class="row"><b>5.</b><span class="mini">■ Stop</span>${ARROW}</div></div>`;
+const statusCard=()=>`<div class="card" style="width:min(100%,320px)"><div style="font-size:14px">Select Record. You will have 20 seconds to speak.</div>
+ <div class="srow">${ind('ready')}<span class="mini">● Record</span>${ARROW}</div>
+ <div class="srow">${ind('rec')}<span class="mini">■ Stop</span>${ARROW}</div>
+ <div class="srow">${ind('fill',0)}<span class="mini">■ Stop</span>${ARROW}</div>
+ <div class="srow">${ind('fill',.7)}<span class="mini">■ Stop</span>${ARROW}</div>
+ <div class="srow">${ind('done')}<span class="fin" style="font-size:15px">Recording Finished</span>${ARROW}</div></div>`;
+
+/* ---------- the test (edit freely) ----------
+   g = guide speaks; s = Leo (model student) speaks.
+   show = words on screen; pt = which row the yellow arrow points to. */
+const SCREENS=[
+ {k:'name'},{k:'mic'},{k:'begin'},{k:'intro'},
+ {k:'item',title:'Speaking Practice',right:'steps',av:'g',lines:[
+   {v:'g',say:"Hi! My name is Ms. Rivera. I will lead you through the Speaking Test. I will ask you questions. You will record your answers. Find the picture. It shows how to record your answers.",show:"<p>Hi! My name is Ms. Rivera. I will lead you through the Speaking Test.</p><p>I will ask you questions. You will record your answers.</p><p>Find the picture. It shows how to record your answers.</p>"},
+   {v:'g',say:"Listen to my question.",show:"<ol><li><b>Listen</b> to my question.</li><li><b>Think</b> about what you want to say.</li><li><b>Select Record</b> when you're ready to answer.</li><li><b>Say</b> your answer. Speak clearly into the microphone. Do not whisper. Say as much as you can.</li><li><b>Select Stop</b> when you are done. This means you are finished recording.</li></ol>",pt:0},
+   {v:'g',say:"Think about what you want to say.",pt:1},
+   {v:'g',say:"Select Record when you're ready to answer.",pt:2},
+   {v:'g',say:"Say your answer. Speak clearly into the microphone. Do not whisper. Say as much as you can.",pt:3},
+   {v:'g',say:"Select Stop when you are done. This means you are finished recording.",pt:4}]},
+ {k:'item',title:'Speaking Practice',right:'steps',av:'g',rec:20,id:'grade',lines:[
+   {v:'g',say:"Let's practice. When there is a Record button, it means it's your turn to speak. Select Record when you're ready to say your answer. Now it's your turn. What grade are you in?",show:"<p>Let's practice.</p><p>When there is a <b>Record</b> button, it means it's your turn to speak. Select <b>Record</b> when you're ready to say your answer.</p><p><b>Now it's your turn.</b> What grade are you in?</p>"}],helper:"I am in ____ grade."},
+ {k:'item',title:'Speaking Practice',right:'status',av:'g',lines:[
+   {v:'g',say:"Good. Now I will tell you more about the Record and Stop buttons.",show:"<p>Good. Now I will tell you more about the <b>Record</b> and <b>Stop</b> buttons.</p>"},
+   {v:'g',say:"Look at the words next to the Record button. They tell you how many seconds you have to speak.",show:"<p>Look at the words next to the <b>Record</b> button. They tell you how many seconds you have to speak.</p>",pt:0},
+   {v:'g',say:"Remember to think first. Select Record only when you are ready to answer. Then say as much as you can.",show:"<p>Remember to think first. Select <b>Record</b> only when you are ready to answer. Then say as much as you can.</p>",pt:0},
+   {v:'g',say:"When you select Record, the Record button turns into a Stop button.",show:"<p>When you select <b>Record</b>, the <b>Record</b> button turns into a <b>Stop</b> button.</p>",pt:1},
+   {v:'g',say:"You can select Stop when your answer is done, or you can keep talking until the time runs out. Only select Stop when you are sure you are done. After you select Stop, you cannot change your answer or add more.",show:"<p>You can select <b>Stop</b> when your answer is done, or keep talking until time runs out.</p><p>Only select <b>Stop</b> when you are sure. After <b>Stop</b>, you cannot change your answer or add more.</p>",pt:1},
+   {v:'g',say:"Look at the shape next to the Stop button. When your time is almost over, the shape changes and turns red.",show:"<p>Look at the shape next to the <b>Stop</b> button. When your time is almost over, the shape changes and turns red.</p>",pt:2},
+   {v:'g',say:"",pt:3},
+   {v:'g',say:"When you select Stop, or the time is over, you will see the words Recording Finished.",show:"<p>When you select <b>Stop</b>, or the time is over, you will see the words <b>Recording Finished</b>.</p>",pt:4}]},
+ /* Task 1 */
+ {k:'item',title:'Speaking Practice',pics:['feedDog','waterCat'],av:'gs',lines:[
+   {v:'g',say:"During the test, you will see pictures and words on the screen. When you are ready to listen, you will select Play.",show:"<p>During the test, you will see pictures and words on the screen. When you are ready to listen, you will select <b>Play</b>.</p>"},
+   {v:'g',say:"Leo is my student. I will tell you and Leo about the pictures. I will ask Leo a question first. Then, I will ask you a question.",show:"<p>Leo is my student. I will tell you and Leo about the pictures. I will ask Leo a question first. Then, I will ask you a question.</p>"},
+   {v:'g',say:"Leo's answers are examples. Listen to Leo to know how much to say when it's your turn.",show:"<p>Leo's answers are examples. Listen to Leo to know how much to say when it's your turn.</p>"},
+   {v:'g',say:"Let's practice. These pictures show children taking care of their pets. First, I will ask Leo to talk about the top picture. Then, I will ask you to talk about the bottom picture.",show:"<p>Let's practice. These pictures show children taking care of their <b>pets</b>.</p><p>First, I will ask Leo to talk about the top picture. Then, I will ask you to talk about the <b>bottom</b> picture.</p>"}]},
+ {k:'item',title:'Speaking Practice',pics:['feedDog'],av:'gs',lines:[
+   {v:'g',say:"Leo, tell me what is happening in this picture.",show:"<p>Leo, tell me what is happening in this picture.</p>"},
+   {v:'s',say:"A girl is feeding her dog. She pours the food into a red bowl. The dog is hungry, and it is wagging its tail because it is happy."}]},
+ {k:'item',title:'Speaking Practice',pics:['waterCat'],av:'g',rec:20,id:'t1',lines:[
+   {v:'g',say:"Now it's your turn. Think about your answer. Then, select Record. Tell me what is happening in this picture.",show:"<p><b>Now it's your turn.</b> Think about your answer. Then, select <b>Record</b>.</p><p>Tell me what is happening in this picture.</p>"}],
+   helper:"The boy is ____. The cat ____. I think the cat ____."},
+ /* Task 2 */
+ {k:'item',title:'Speaking Practice',pics:['pizzaMake','pizzaEat'],av:'gs',lines:[
+   {v:'g',say:"Now let's practice more. This family is making pizza for dinner. First, they roll out the dough. Then, they put on the sauce and the cheese. Finally, they bake the pizza in the hot oven. Now it's time to eat! Everyone says it is delicious.",show:"<p>Now let's practice more. This family is making <b>pizza</b> for dinner.</p><p>First, they roll out the dough. Then, they put on the sauce and the cheese. Finally, they bake the pizza in the hot oven. Now it's time to eat! Everyone says it is delicious.</p>"},
+   {v:'g',say:"Next, I will ask Leo to tell me how the family made the pizza, and you to tell me about the family's pizza dinner.",show:"<p>Next, I will ask Leo to tell me how the family made the pizza, and you to tell me about <b>the family's pizza dinner</b>.</p>"}]},
+ {k:'item',title:'Speaking Practice',pics:['pizzaMake'],av:'gs',lines:[
+   {v:'g',say:"Leo, tell me how the family made the pizza.",show:"<p>Leo, tell me how the family made the pizza.</p>"},
+   {v:'s',say:"First, they rolled the dough flat. Then, they put red sauce and yellow cheese on top. Finally, they baked it in the oven until it was hot."}]},
+ {k:'item',title:'Speaking Practice',pics:['pizzaMake','pizzaEat'],av:'g',rec:35,id:'t2',lines:[
+   {v:'g',say:"Now it's your turn. Tell me about the family's pizza dinner.",show:"<p><b>Now it's your turn.</b></p><p>Tell me about the family's pizza dinner.</p>"}],
+   helper:"The family is ____. The pizza ____. They feel ____ because ____."},
+ /* Task 3 */
+ {k:'item',title:'Speaking Practice',pics:['petDog','petFish'],av:'gs',lines:[
+   {v:'g',say:"Let's practice one more. This family wants a new pet. They can get a dog, or they can get a fish. A dog needs a walk every day, and it loves to play. A fish lives in a tank, and it is very quiet.",show:"<p>Let's practice one more. This family wants a <b>new pet</b>.</p><p>They can get a <b>dog</b>, or they can get a <b>fish</b>. A dog needs a walk every day, and it loves to play. A fish lives in a tank, and it is very quiet.</p>"},
+   {v:'g',say:"I will ask Leo a question. Then, I will ask you what you think.",show:"<p>I will ask Leo a question. Then, I will ask you what <b>you</b> think.</p>"}]},
+ {k:'item',title:'Speaking Practice',pics:['petFish'],av:'gs',lines:[
+   {v:'g',say:"Leo, tell me how to take care of a fish.",show:"<p>Leo, tell me how to take care of a fish.</p>"},
+   {v:'s',say:"You give the fish a little food every day. You keep the water in the tank clean. Then you can watch it swim!"}]},
+ {k:'item',title:'Speaking Practice',pics:['petDog','petFish'],av:'g',rec:45,id:'t3',lines:[
+   {v:'g',say:"Now it's your turn. Which pet should the family get, a dog or a fish? Tell me why.",show:"<p><b>Now it's your turn.</b></p><p>Which pet should the family get, a <b>dog</b> or a <b>fish</b>? Tell me why.</p>"}],
+   helper:"I think the family should get a ____ because ____. Also, ____."},
+ {k:'item',title:'Speaking Practice',right:'steps',av:'g',last:true,lines:[
+   {v:'g',say:"When we start the test, remember: Listen to my question. Think about your answer. Select Record. Say your answer. Select Stop only when you are finished speaking.",show:"<p>When we start the test, remember:</p><ol><li><b>Listen</b> to my question.</li><li><b>Think</b> about your answer.</li><li><b>Select Record.</b></li><li><b>Say</b> your answer.</li><li><b>Select Stop</b> only when you are finished speaking.</li></ol>"}]},
+ {k:'done'}
+];
+const RECS=SCREENS.filter(s=>s.rec);
+const LANGS=[
+ ['en','English'],['es','Español'],['vi','Tiếng Việt'],['ja','日本語'],['ko','한국어'],['pt','Português'],['zh','中文'],['gu','ગુજરાતી'],['ur','اردو']];
+const TX={
+en:{title:"Parent Help",intro:"This is practice for the WIDA ACCESS English speaking test. Your child listens to a question and records an answer. There is no grade. Practice helps your child feel ready.",steps:["Use a computer or tablet with Chrome. Use headphones with a microphone if you have them.","When the browser asks to use the microphone, choose Allow.","Let your child press the buttons. Help only if they are stuck.","Your child should speak in English, in full sentences, and say as much as they can.","On the real test, your child can record only once. Practice pressing Record only when ready."],here:"On this screen",
+ tip:{name:"Type your child's name, then press the blue arrow (Next) at the top.",mic:"Press Record. Have your child count out loud (1, 2, 3…) until three stars light up. Then press Play Recording to check.",listen:"Listen together. When the arrow at the top turns blue, press it.",leo:"Leo is a sample student. Listen to his answer so your child knows how much to say.",rec:"Your child presses Record, answers out loud, then presses Stop. Please don't say the answer for them. Before they press Record, you can ask: “What else can you say?”",done:"All done! Press the button below to hear your child's answers."},
+ opts:"Options",retry:"Let my child try again",help:"Show sentence starters",skip:"Let me skip ahead",speed:"Voice speed",sp:["Slow","Medium","Normal"],listen:"Listen to my child's answers",close:"Close",pick:"Parents: choose your language for help"},
+es:{title:"Ayuda para padres",intro:"Esta es una práctica para la prueba oral de inglés WIDA ACCESS. Su hijo escucha una pregunta y graba una respuesta. No hay calificación. Practicar ayuda a su hijo a sentirse preparado.",steps:["Use una computadora o tableta con Chrome. Si tiene audífonos con micrófono, úselos.","Cuando el navegador pida usar el micrófono, elija Allow (Permitir).","Deje que su hijo presione los botones. Ayude solo si se queda atascado.","Su hijo debe hablar en inglés, con oraciones completas, y decir todo lo que pueda.","En la prueba real, su hijo solo puede grabar una vez. Practiquen presionar Record solo cuando esté listo."],here:"En esta pantalla",
+ tip:{name:"Escriba el nombre de su hijo y luego presione la flecha azul (Next) arriba.",mic:"Presione Record. Pida a su hijo que cuente en voz alta (1, 2, 3…) hasta que se enciendan tres estrellas. Luego presione Play Recording para escuchar.",listen:"Escuchen juntos. Cuando la flecha de arriba se ponga azul, presiónenla.",leo:"Leo es un estudiante de ejemplo. Escuchen su respuesta para que su hijo sepa cuánto decir.",rec:"Su hijo presiona Record, responde en voz alta y luego presiona Stop. Por favor, no le diga la respuesta. Antes de grabar, puede preguntarle: “What else can you say?” (¿Qué más puedes decir?)",done:"¡Terminado! Presione el botón de abajo para escuchar las respuestas de su hijo."},
+ opts:"Opciones",retry:"Dejar que mi hijo lo intente otra vez",help:"Mostrar inicios de oración",skip:"Permitirme saltar adelante",speed:"Velocidad de la voz",sp:["Lenta","Media","Normal"],listen:"Escuchar las respuestas de mi hijo",close:"Cerrar"},
+vi:{title:"Hướng dẫn cho phụ huynh",intro:"Đây là bài luyện tập cho phần thi Nói tiếng Anh WIDA ACCESS. Con nghe câu hỏi và ghi âm câu trả lời. Bài này không chấm điểm. Luyện tập giúp con tự tin hơn.",steps:["Dùng máy tính hoặc máy tính bảng có Chrome. Nếu có tai nghe có micro, hãy dùng.","Khi trình duyệt hỏi quyền dùng micro, hãy chọn Allow (Cho phép).","Hãy để con tự bấm các nút. Chỉ giúp khi con bị kẹt.","Con nên nói bằng tiếng Anh, nói thành câu đầy đủ và nói càng nhiều càng tốt.","Trong bài thi thật, con chỉ được ghi âm một lần. Hãy tập chỉ bấm Record khi con đã sẵn sàng."],here:"Trên màn hình này",
+ tip:{name:"Nhập tên của con, rồi bấm mũi tên màu xanh (Next) ở phía trên.",mic:"Bấm Record. Cho con đếm to (1, 2, 3…) cho đến khi ba ngôi sao sáng lên. Sau đó bấm Play Recording để nghe lại.",listen:"Cùng nghe với con. Khi mũi tên ở phía trên chuyển sang màu xanh, hãy bấm vào.",leo:"Leo là học sinh mẫu. Hãy nghe câu trả lời của Leo để con biết nên nói dài bao nhiêu.",rec:"Con bấm Record, trả lời thành tiếng, rồi bấm Stop. Xin đừng nói câu trả lời thay con. Trước khi con bấm Record, bạn có thể hỏi: “What else can you say?” (Con còn nói được gì nữa?)",done:"Xong rồi! Bấm nút bên dưới để nghe các câu trả lời của con."},
+ opts:"Tùy chọn",retry:"Cho con làm lại",help:"Hiện câu mẫu gợi ý",skip:"Cho phép tôi bỏ qua",speed:"Tốc độ giọng đọc",sp:["Chậm","Vừa","Bình thường"],listen:"Nghe câu trả lời của con",close:"Đóng"},
+ja:{title:"保護者の方へ",intro:"これは英語のスピーキングテスト「WIDA ACCESS」の練習です。お子さんが質問を聞いて、答えを録音します。点数はつきません。練習すると、本番で落ち着いて取り組めます。",steps:["Chrome が入ったパソコンかタブレットを使ってください。マイク付きヘッドホンがあれば使ってください。","ブラウザがマイクの使用を求めたら、「Allow（許可）」を選んでください。","ボタンはお子さんに押させてください。困っているときだけ手伝ってください。","英語で、文の形で、できるだけたくさん話すように声をかけてください。","本番では録音は一回だけです。準備ができてから Record を押す練習をしましょう。"],here:"この画面では",
+ tip:{name:"お子さんの名前を入力して、上の青い矢印（Next）を押してください。",mic:"Record を押し、星が3つ光るまでお子さんに声に出して数を数えてもらいます（1, 2, 3…）。そのあと Play Recording で確認してください。",listen:"一緒に聞きましょう。上の矢印が青くなったら押してください。",leo:"Leo はお手本の生徒です。どのくらい話せばよいか分かるように、Leo の答えを聞きましょう。",rec:"お子さんが Record を押して声に出して答え、終わったら Stop を押します。答えは教えないでください。Record を押す前に「What else can you say?（ほかに何が言える？）」と聞くのはよいです。",done:"おしまいです！下のボタンを押すと、お子さんの答えを聞けます。"},
+ opts:"設定",retry:"もう一度やり直せるようにする",help:"文の書き出し（ヒント）を表示する",skip:"先に進めるようにする",speed:"声の速さ",sp:["ゆっくり","ふつう","標準"],listen:"子どもの答えを聞く",close:"閉じる"},
+ko:{title:"학부모 도움말",intro:"WIDA ACCESS 영어 말하기 시험 연습입니다. 아이가 질문을 듣고 대답을 녹음합니다. 점수는 없습니다. 연습하면 아이가 시험을 더 자신 있게 볼 수 있습니다.",steps:["크롬(Chrome)이 있는 컴퓨터나 태블릿을 사용하세요. 마이크가 달린 헤드폰이 있으면 사용하세요.","브라우저가 마이크 사용을 물으면 Allow(허용)를 누르세요.","버튼은 아이가 직접 누르게 해 주세요. 막힐 때만 도와주세요.","영어로, 완전한 문장으로, 최대한 많이 말하게 해 주세요.","실제 시험에서는 한 번만 녹음할 수 있습니다. 준비가 되었을 때만 Record를 누르는 연습을 하세요."],here:"이 화면에서는",
+ tip:{name:"아이 이름을 입력하고 위쪽의 파란 화살표(Next)를 누르세요.",mic:"Record를 누르세요. 별 세 개가 켜질 때까지 아이가 소리 내어 숫자를 세게 하세요(1, 2, 3…). 그다음 Play Recording을 눌러 확인하세요.",listen:"함께 들어 주세요. 위쪽 화살표가 파란색으로 바뀌면 누르세요.",leo:"Leo는 예시 학생입니다. 얼마나 말해야 하는지 알 수 있도록 Leo의 대답을 들어 보세요.",rec:"아이가 Record를 누르고 소리 내어 대답한 뒤 Stop을 누릅니다. 답을 대신 말해 주지 마세요. Record를 누르기 전에 “What else can you say?”(또 무슨 말을 할 수 있니?)라고 물어볼 수는 있습니다.",done:"끝났습니다! 아래 버튼을 누르면 아이의 대답을 들을 수 있습니다."},
+ opts:"설정",retry:"다시 해 볼 수 있게 하기",help:"문장 시작 도움말 보이기",skip:"건너뛸 수 있게 하기",speed:"목소리 속도",sp:["느리게","보통","기본"],listen:"아이의 대답 듣기",close:"닫기"},
+pt:{title:"Ajuda para os pais",intro:"Este é um treino para a prova oral de inglês WIDA ACCESS. Seu filho ouve uma pergunta e grava uma resposta. Não vale nota. Treinar ajuda seu filho a se sentir preparado.",steps:["Use um computador ou tablet com o Chrome. Se tiver fones de ouvido com microfone, use-os.","Quando o navegador pedir para usar o microfone, escolha Allow (Permitir).","Deixe seu filho apertar os botões. Ajude só se ele ficar travado.","Seu filho deve falar em inglês, com frases completas, e dizer o máximo que puder.","Na prova de verdade, seu filho só pode gravar uma vez. Treinem apertar Record só quando ele estiver pronto."],here:"Nesta tela",
+ tip:{name:"Digite o nome do seu filho e depois aperte a seta azul (Next) lá em cima.",mic:"Aperte Record. Peça para seu filho contar em voz alta (1, 2, 3…) até as três estrelas acenderem. Depois aperte Play Recording para conferir.",listen:"Escutem juntos. Quando a seta lá em cima ficar azul, apertem.",leo:"Leo é um aluno de exemplo. Escutem a resposta dele para seu filho saber quanto falar.",rec:"Seu filho aperta Record, responde em voz alta e depois aperta Stop. Por favor, não dê a resposta. Antes de ele apertar Record, você pode perguntar: “What else can you say?” (O que mais você pode dizer?)",done:"Terminou! Aperte o botão abaixo para ouvir as respostas do seu filho."},
+ opts:"Opções",retry:"Deixar meu filho tentar de novo",help:"Mostrar começos de frase",skip:"Deixar eu pular para a frente",speed:"Velocidade da voz",sp:["Lenta","Média","Normal"],listen:"Ouvir as respostas do meu filho",close:"Fechar"},
+zh:{title:"家长帮助",intro:"这是 WIDA ACCESS 英语口语考试的练习。孩子听问题，然后录下自己的回答。不打分。多练习能让孩子更有信心。",steps:["请用装有 Chrome 浏览器的电脑或平板。如果有带麦克风的耳机，请戴上。","浏览器询问是否使用麦克风时，请选择 Allow（允许）。","请让孩子自己按按钮。孩子卡住时再帮忙。","请让孩子用英语、用完整的句子回答，尽量多说。","正式考试时只能录一次。请练习准备好以后再按 Record。"],here:"这个页面",
+ tip:{name:"输入孩子的名字，然后按上方的蓝色箭头（Next）。",mic:"按 Record，让孩子大声数数（1、2、3……），直到三颗星都亮起来。然后按 Play Recording 听一听。",listen:"和孩子一起听。上方的箭头变成蓝色后，再按它。",leo:"Leo 是示范学生。听听他的回答，孩子就知道该说多少。",rec:"孩子按 Record，大声回答，然后按 Stop。请不要替孩子说答案。孩子按 Record 之前，您可以问：“What else can you say?”（你还能说什么？）",done:"完成了！按下面的按钮可以听孩子的回答。"},
+ opts:"设置",retry:"让孩子可以重试",help:"显示句子开头提示",skip:"允许我跳过",speed:"语速",sp:["慢","中","正常"],listen:"听孩子的回答",close:"关闭"},
+gu:{title:"માતા-પિતા માટે મદદ",intro:"આ WIDA ACCESS અંગ્રેજી બોલવાની કસોટીની પ્રેક્ટિસ છે. તમારું બાળક પ્રશ્ન સાંભળે છે અને જવાબ રેકોર્ડ કરે છે. કોઈ ગુણ નથી. પ્રેક્ટિસથી બાળક તૈયાર અનુભવે છે.",steps:["Chrome વાળું કમ્પ્યુટર અથવા ટેબ્લેટ વાપરો. માઇક્રોફોનવાળા હેડફોન હોય તો વાપરો.","બ્રાઉઝર માઇક્રોફોન વાપરવાની પરવાનગી માગે ત્યારે Allow પસંદ કરો.","બટન તમારા બાળકને જાતે દબાવવા દો. અટકે ત્યારે જ મદદ કરો.","બાળકે અંગ્રેજીમાં, પૂરા વાક્યોમાં, શક્ય એટલું વધુ બોલવું જોઈએ.","સાચી કસોટીમાં બાળક ફક્ત એક જ વાર રેકોર્ડ કરી શકે છે. તૈયાર હોય ત્યારે જ Record દબાવવાની પ્રેક્ટિસ કરો."],here:"આ સ્ક્રીન પર",
+ tip:{name:"તમારા બાળકનું નામ લખો, પછી ઉપરનું વાદળી તીર (Next) દબાવો.",mic:"Record દબાવો. ત્રણ તારા ચમકે ત્યાં સુધી બાળકને મોટેથી ગણવા કહો (1, 2, 3…). પછી Play Recording દબાવીને સાંભળો.",listen:"સાથે સાંભળો. ઉપરનું તીર વાદળી થાય ત્યારે તેને દબાવો.",leo:"Leo એક નમૂનાનો વિદ્યાર્થી છે. કેટલું બોલવું તે સમજવા માટે તેનો જવાબ સાંભળો.",rec:"બાળક Record દબાવે, મોટેથી જવાબ આપે, પછી Stop દબાવે. કૃપા કરીને જવાબ તમે ન કહો. Record દબાવતાં પહેલાં તમે પૂછી શકો: “What else can you say?” (તું બીજું શું કહી શકે?)",done:"પૂરું થયું! બાળકના જવાબ સાંભળવા નીચેનું બટન દબાવો."},
+ opts:"વિકલ્પો",retry:"બાળકને ફરી પ્રયત્ન કરવા દો",help:"વાક્યની શરૂઆત બતાવો",skip:"મને આગળ જવા દો",speed:"અવાજની ઝડપ",sp:["ધીમી","મધ્યમ","સામાન્ય"],listen:"મારા બાળકના જવાબ સાંભળો",close:"બંધ કરો"},
+ur:{title:"والدین کے لیے مدد",intro:"یہ WIDA ACCESS انگریزی بولنے کے امتحان کی مشق ہے۔ آپ کا بچہ سوال سنتا ہے اور اپنا جواب ریکارڈ کرتا ہے۔ اس کے نمبر نہیں ملتے۔ مشق سے بچہ تیار محسوس کرتا ہے۔",steps:["Chrome والا کمپیوٹر یا ٹیبلٹ استعمال کریں۔ اگر مائیکروفون والے ہیڈفون ہوں تو استعمال کریں۔","جب براؤزر مائیکروفون استعمال کرنے کی اجازت مانگے تو Allow چنیں۔","بٹن بچے کو خود دبانے دیں۔ صرف اس وقت مدد کریں جب وہ اٹک جائے۔","بچہ انگریزی میں، پورے جملوں میں، جتنا ہو سکے زیادہ بولے۔","اصل امتحان میں بچہ صرف ایک بار ریکارڈ کر سکتا ہے۔ تیار ہونے پر ہی Record دبانے کی مشق کریں۔"],here:"اس اسکرین پر",
+ tip:{name:"اپنے بچے کا نام لکھیں، پھر اوپر نیلا تیر (Next) دبائیں۔",mic:"Record دبائیں۔ بچے سے کہیں کہ اونچی آواز میں گنتی کرے (1, 2, 3…) جب تک تین ستارے روشن نہ ہو جائیں۔ پھر Play Recording دبا کر سنیں۔",listen:"مل کر سنیں۔ جب اوپر والا تیر نیلا ہو جائے تو اسے دبائیں۔",leo:"Leo ایک نمونے کا طالب علم ہے۔ اس کا جواب سنیں تاکہ بچے کو پتا چلے کہ کتنا بولنا ہے۔",rec:"بچہ Record دبائے، اونچی آواز میں جواب دے، پھر Stop دبائے۔ براہِ کرم جواب خود نہ بتائیں۔ Record دبانے سے پہلے آپ پوچھ سکتے ہیں: “What else can you say?” (تم اور کیا کہہ سکتے ہو؟)",done:"مکمل ہو گیا! بچے کے جواب سننے کے لیے نیچے والا بٹن دبائیں۔"},
+ opts:"اختیارات",retry:"بچے کو دوبارہ کوشش کرنے دیں",help:"جملوں کی شروعات دکھائیں",skip:"مجھے آگے جانے دیں",speed:"آواز کی رفتار",sp:["آہستہ","درمیانی","عام"],listen:"اپنے بچے کے جواب سنیں",close:"بند کریں"}
+};
+
+
+/* ---------- state ---------- */
+const $=id=>document.getElementById(id);
+const S={oneTry:true,skip:false,helpers:false,leoWords:false,rate:.85,name:'',lang:'en'};
+try{Object.assign(S,JSON.parse(localStorage.getItem('spkHomeSet')||'{}'))}catch(e){}
+const saveSet=()=>{try{localStorage.setItem('spkHomeSet',JSON.stringify(S))}catch(e){}};
+let IMGS={};try{IMGS=JSON.parse(localStorage.getItem('spkHomeImgs')||'{}')}catch(e){}
+const saveImgs=()=>{try{localStorage.setItem('spkHomeImgs',JSON.stringify(IMGS));return 'ok'}catch(e){return /quota/i.test(e&&e.name||'')?'full':'none'}};
+const NOSAVE='Added for now, but this window cannot save pictures. Download the file and open it in Chrome so pictures stay.';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let cur=0,recs={},stream=null,actx=null,an=null,active=null,runId=0;
+
+/* ---------- voices ---------- */
+let VG=null,VS=null;
+function pickVoices(){const vs=(window.speechSynthesis?speechSynthesis.getVoices():[]).filter(v=>/^en[-_]US/i.test(v.lang));
+  VG=vs.find(v=>/female|Samantha|Jenny|Aria|Zira|Google US English/i.test(v.name))||vs[0]||null;
+  VS=vs.find(v=>v!==VG&&/Guy|David|Mark|Alex|Male/i.test(v.name))||vs.find(v=>v!==VG)||VG}
+function speak(text,who,done){
+  if(!text){setTimeout(()=>done&&done(),1200);return}
+  try{speechSynthesis.cancel();if(!VG)pickVoices();const u=new SpeechSynthesisUtterance(String(text).replace(/\brecord\b/gi,'ree-cord'));u.lang='en-US';u.rate=S.rate*(who==='s'?1.05:1);
+    const v=who==='s'?VS:VG;if(v)u.voice=v;u.pitch=who==='s'?(VS===VG?1.6:1.3):1;
+    let fin=false;const end=()=>{if(!fin){fin=true;done&&done()}};u.onend=end;u.onerror=end;speechSynthesis.speak(u);
+  }catch(e){setTimeout(()=>done&&done(),800)}
+}
+
+/* ---------- microphone ---------- */
+async function getMic(){if(stream)return stream;stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  actx=new (window.AudioContext||window.webkitAudioContext)();an=actx.createAnalyser();an.fftSize=1024;actx.createMediaStreamSource(stream).connect(an);return stream}
+const buf=new Uint8Array(1024);
+function level(){if(!an)return 0;an.getByteTimeDomainData(buf);let s=0;for(const b of buf){const v=(b-128)/128;s+=v*v}return Math.sqrt(s/buf.length)}
+async function record(secs,onTick){
+  await getMic();if(actx.state==='suspended')await actx.resume();
+  const mr=new MediaRecorder(stream),chunks=[];let heard=0,t0=performance.now(),raf;
+  mr.ondataavailable=e=>chunks.push(e.data);
+  return new Promise(res=>{
+    const stop=()=>{if(mr.state!=='inactive'){cancelAnimationFrame(raf);mr.stop()}};
+    const loop=()=>{const l=level(),el=(performance.now()-t0)/1000;if(l>.03)heard++;onTick&&onTick(l,el);if(el>=secs){stop();return}raf=requestAnimationFrame(loop)};
+    mr.onstop=()=>{active=null;res({blob:new Blob(chunks,{type:mr.mimeType||'audio/webm'}),heard:heard>15})};
+    active={stop};mr.start();loop();
+  });
+}
+function modal(h){$('mbox').innerHTML=h;$('modal').classList.add('show')}
+function closeModal(){$('modal').classList.remove('show')}
+function micError(){modal(`<h3>The microphone is not working.</h3><p>Check that the headset is plugged in. If Chrome asks, choose <b>Allow</b> for the microphone.</p><p>Ask a grown-up for help.</p><button class="std fill" id="mok">OK</button>`);$('mok').onclick=closeModal}
+
+/* ---------- navigation ---------- */
+function setNext(on){$('next').disabled=!(on||S.skip);$('next').classList.toggle('on',!!on)}
+function go(i){runId++;try{speechSynthesis.cancel()}catch(e){}if(active)active.stop();cur=Math.max(0,Math.min(SCREENS.length-1,i));render()}
+$('next').onclick=()=>go(cur+1);$('back').onclick=()=>go(cur-1);
+
+function render(){
+  const sc=SCREENS[cur],p=$('panel');
+  const done=RECS.filter(r=>recs[r.id]).length,pct=sc.k==='done'?100:Math.round(done/RECS.length*100);
+  $('pct').textContent=pct;$('progI').style.width=pct+'%';
+  $('who').textContent=S.name||'Practice Student';
+  $('back').disabled=cur===0;setNext(false);
+  $('barTitle').textContent=sc.k==='mic'?'Microphone Check':['name','begin'].includes(sc.k)?'Test Directions':'Speaking Practice';
+  ({name:rName,mic:rMic,begin:rBegin,intro:rIntro,item:rItem,done:rDone})[sc.k](p,sc);
+}
+function rName(p){
+  p.innerHTML=`<div class="center"><div class="langs"><b>${esc(TX.en.pick)}</b><div class="chips">${LANGS.map(([c,n])=>`<button class="chip" data-l="${c}" lang="${c}">${esc(n)}</button>`).join('')}</div></div><h2>Hi! What is your name?</h2><input id="nm" type="text" value="${esc(S.name)}" placeholder="Type your name" style="font:24px Arial;padding:10px;border:2px solid ${N};border-radius:6px;width:min(100%,360px);text-align:center"><p class="note">Put on your headset. Then select <b>Next</b> →</p><p class="note" style="color:#555">Practice from Mr. Ginn, ESOL teacher</p></div>`;
+  p.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{S.lang=b.dataset.l;saveSet();openHelp()});
+  $('nm').oninput=()=>{S.name=$('nm').value.trim();$('who').textContent=S.name||'Practice Student'};setNext(true);
+}
+function rMic(p){
+  p.innerHTML=`<div class="center" style="text-align:left;align-items:stretch;max-width:520px;margin:0 auto">
+   <p>For this test, you will use a microphone.</p><p>Check that your microphone is working:</p>
+   <ol style="margin:0"><li>Select <b>Record</b>.</li><li>You will have 5 seconds to speak.</li><li>Count out loud until the bar is full. Fill all three stars.</li></ol>
+   <div class="meter"><i id="mfill"></i></div><div class="stars"><span class="star" id="s1">★</span><span class="star" id="s2">★</span><span class="star" id="s3">★</span></div>
+   <p id="mmsg" style="text-align:center;font-weight:700"></p>
+   <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap" id="mbtns"><button class="std fill recBtn" id="mrec"><span class="c" style="background:#fff"></span>Record</button></div></div>`;
+  $('mrec').onclick=async()=>{$('mrec').disabled=true;let fill=0,last=0;
+    try{const r=await record(5,(l,el)=>{const dt=el-last;last=el;if(l>.03)fill=Math.min(1,fill+dt/3);$('mfill').style.width=fill*100+'%';['s1','s2','s3'].forEach((s,i)=>$(s).classList.toggle('lit',fill>=(i+1)/3-.01))});
+      const ok=fill>=.99,url=URL.createObjectURL(r.blob);
+      $('mmsg').innerHTML=ok?'You have filled enough stars.<br>Can you hear your recording?':'Speak louder! Try again.';
+      $('mbtns').innerHTML=`<button class="std" id="mplay">▶ Play Recording</button>${ok?'<button class="std" id="mheard">✓ I Heard My Recording</button>':''}<button class="std" id="mtry">✕ Try Again</button>`;
+      $('mplay').onclick=()=>new Audio(url).play().catch(()=>{});$('mtry').onclick=()=>rMic(p);if(ok)$('mheard').onclick=()=>go(cur+1);
+    }catch(e){$('mrec').disabled=false;micError()}};
+}
+function rBegin(p){p.innerHTML=`<div class="center"><p>Welcome to Home Speaking Practice!<br>Select <b>Begin The Test</b> to get started.</p><button class="std fill" id="beg">Begin The Test</button></div>`;$('beg').onclick=()=>go(cur+1)}
+function rIntro(p){
+  const t="You will take a Speaking test in English. First, you will learn how to take the Speaking test. Find the Next button at the top. When you can go to the next screen, the Next button turns from off to on. Now, select Next.";
+  p.innerHTML=`<div style="display:flex;gap:16px;align-items:center"><h2>Speaking Practice</h2><button class="std" id="pl">▶ Play</button></div><div style="flex:1"></div>
+   <div style="border:3px solid #a3262a;padding:12px 16px;font-weight:700;line-height:2">You will take a Speaking test in English. First, you will learn how to take the Speaking test.<br>Find the <b>Next</b> button <span style="border:1px solid #888;padding:0 8px">→</span> at the top.<br>When you can go to the next screen, the Next button turns from off <span style="border:1px solid #888;padding:0 8px">→</span> to on <span style="background:${N};color:#fff;padding:0 8px">→</span>.<br>Now, select <b>Next</b>.</div><div style="flex:1"></div>`;
+  const pl=()=>{const id=runId;speak(t,'g',()=>{if(id===runId)setNext(true)})};$('pl').onclick=pl;setTimeout(pl,300);
+}
+function picHTML(k){return IMGS[k]?`<img src="${IMGS[k]}" alt="">`:PICS[k]}
+function rItem(p,sc){
+  const right=sc.right==='steps'?stepCard():sc.right==='status'?statusCard():`<div class="pics${sc.pics.length>1?' two':''}">${sc.pics.map(picHTML).join('')}</div>`;
+  const had=sc.rec&&recs[sc.id];
+  p.innerHTML=`<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><h2>${esc(sc.title)}</h2><button class="std" id="pl">▶ Play</button></div>
+   <div class="grid"><div><div class="avs">${[...sc.av].map(a=>AV[a]).join('')}</div><div class="words" id="words"></div><div id="leo"></div>
+   ${sc.rec&&S.helpers&&sc.helper?`<div class="helper"><b>Sentence helper</b>${esc(sc.helper)}</div>`:''}</div>${right}</div>
+   ${sc.rec?`<div class="recbar"><div class="note" id="rnote">Select Record. You will have ${sc.rec} seconds to speak.</div><div class="recrow"><span id="ind">${ind('ready')}</span><span id="rslot"><button class="std recBtn" id="rec" disabled><span class="c"></span>Record</button></span></div></div>`:''}`;
+  const rows=[...p.querySelectorAll('.row,.srow')];
+  const point=i=>rows.forEach((r,j)=>r.classList.toggle('point',j===i));
+  const canRec=()=>!(S.oneTry&&recs[sc.id]);
+  if(sc.rec){$('rec').onclick=doRec;if(had)finished();else if(S.skip)$('rec').disabled=false}
+  const play=()=>{const id=runId;$('pl').disabled=true;let i=0;$('leo').innerHTML='';
+    const step=()=>{if(id!==runId)return;if(i>=sc.lines.length){$('pl').disabled=false;if(sc.rec){if(canRec()&&$('rec'))$('rec').disabled=false}else setNext(true);return}
+      const L=sc.lines[i++];if(L.show)$('words').innerHTML=L.show;if(L.pt!=null)point(L.pt);
+      if(L.v==='s'){$('leo').innerHTML=`<p style="font-size:15px;color:#555;margin:0">🔊 Leo is answering…</p>${S.leoWords?`<div class="helper"><b>Leo said</b>${esc(L.say)}</div>`:''}`}
+      speak(L.say,L.v,()=>setTimeout(step,500))};
+    step()};
+  $('pl').onclick=play;
+  if(sc.lines[0].show)$('words').innerHTML=sc.lines[0].show;
+  if(had)setNext(true);else setTimeout(play,300);
+
+  async function doRec(){
+    const b=$('rec');if(b.classList.contains('stop')){active&&active.stop();return}
+    b.classList.add('stop');b.innerHTML='<span class="c"></span>Stop';$('pl').disabled=true;$('back').disabled=true;
+    try{
+      const r=await record(sc.rec,(l,el)=>{const left=sc.rec-el;$('ind').innerHTML=left>5?ind('rec'):ind('fill',Math.min(1,(5-left)/5))});
+      $('pl').disabled=false;$('back').disabled=false;
+      if(!r.heard){$('ind').innerHTML=ind('ready');b.classList.remove('stop');b.innerHTML='<span class="c"></span>Record';
+        modal(`<h3>We're sorry, but we didn't hear your recording.</h3><p>Speak louder, close to the microphone. Let's try that one again.</p><button class="std fill" id="mok">OK</button>`);$('mok').onclick=closeModal;return}
+      recs[sc.id]={url:URL.createObjectURL(r.blob),title:sc.id==='grade'?'Practice: What grade are you in?':sc.lines[0].say.replace(/^Now it's your turn\.\s*(Think about your answer\. Then, select Record\.\s*)?/,'')};
+      render();
+    }catch(e){b.classList.remove('stop');b.innerHTML='<span class="c"></span>Record';$('pl').disabled=false;$('back').disabled=false;$('ind').innerHTML=ind('ready');micError()}
+  }
+  function finished(){
+    $('ind').innerHTML=ind('done');
+    $('rslot').innerHTML=`<span class="fin">Recording Finished</span>${S.oneTry?'':' <button class="std" id="again">Try again</button> <button class="std" id="hear">▶ Hear me</button>'}`;
+    if(!S.oneTry){$('again').onclick=()=>{delete recs[sc.id];render()};$('hear').onclick=()=>new Audio(recs[sc.id].url).play().catch(()=>{})}
+    setNext(true);
+  }
+}
+function rDone(p){
+  const n=Object.keys(recs).length;
+  p.innerHTML=`<div class="center"><h2>You are finished! Great speaking!</h2><p>You answered ${n} question${n===1?'':'s'}.</p><p>Show a grown-up what you did!</p><button class="std" id="tview">Grown-ups: listen to the answers</button></div>`;
+  $('tview').onclick=review;
+}
+function review(){
+  const nm=(S.name||'student').replace(/[^\w-]+/g,'_');
+  const rows=RECS.filter(r=>recs[r.id]).map(r=>`<tr><td>${esc(recs[r.id].title)}</td><td><audio controls src="${recs[r.id].url}"></audio></td><td><a href="${recs[r.id].url}" download="${nm}_home_${r.id}.webm">Save</a></td></tr>`).join('');
+  modal(`<h3>${esc(S.name||'Student')}'s answers</h3>${rows?`<table class="review">${rows}</table>`:'<p>No recordings yet.</p>'}<p class="note">Recordings stay only until this page is closed. Use <b>Save</b> to keep one.</p>
+   <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="std" id="cls">Close</button><button class="std fill" id="nxt">Start next student</button></div>`);
+  $('cls').onclick=closeModal;$('nxt').onclick=()=>{closeModal();recs={};S.name='';go(0)};
+}
+
+/* ---------- teacher settings ---------- */
+$('gear').onclick=()=>openHelp();
+function tipKey(){const sc=SCREENS[cur];if(sc.k==='name'||sc.k==='mic'||sc.k==='done')return sc.k;if(sc.rec)return 'rec';if(sc.lines&&sc.lines.some(l=>l.v==='s'))return 'leo';return 'listen'}
+function openHelp(){
+  const t=TX[S.lang]||TX.en,rtl=S.lang==='ur';
+  modal(`<div class="hbox" dir="${rtl?'rtl':'ltr'}" lang="${S.lang}"><div class="chips" style="margin-bottom:10px">${LANGS.map(([c,n])=>`<button class="chip${c===S.lang?' on':''}" data-l="${c}" lang="${c}">${esc(n)}</button>`).join('')}</div>
+   <h3>${esc(t.title)}</h3><p>${esc(t.intro)}</p><ol>${t.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+   <div class="tipbox"><b>${esc(t.here)}:</b> ${esc(t.tip[tipKey()])}</div>
+   <div class="set"><b>${esc(t.opts)}</b>
+   <label><input type="checkbox" id="o1" ${S.oneTry?'':'checked'}> ${esc(t.retry)}</label>
+   <label><input type="checkbox" id="o2" ${S.helpers?'checked':''}> ${esc(t.help)}</label>
+   <label><input type="checkbox" id="o4" ${S.skip?'checked':''}> ${esc(t.skip)}</label>
+   <label>${esc(t.speed)} <select id="o3">${[.7,.85,1].map((v,i)=>`<option value="${v}" ${S.rate==v?'selected':''}>${esc(t.sp[i])}</option>`).join('')}</select></label></div>
+   <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px"><button class="std" id="rv">${esc(t.listen)}</button><button class="std fill" id="ok">${esc(t.close)}</button></div></div>`);
+  const apply=()=>{S.oneTry=!$('o1').checked;S.helpers=$('o2').checked;S.skip=$('o4').checked;S.rate=+$('o3').value;saveSet()};
+  document.querySelectorAll('.hbox .chip').forEach(b=>b.onclick=()=>{apply();S.lang=b.dataset.l;saveSet();openHelp()});
+  $('rv').onclick=()=>{apply();review()};
+  $('ok').onclick=()=>{apply();closeModal();render()};
+}
+
+window.addEventListener('dragover',e=>e.preventDefault());window.addEventListener('drop',e=>e.preventDefault());
+try{pickVoices();speechSynthesis.onvoiceschanged=pickVoices}catch(e){}
+render();
+}
+</script>
+</body>
+</html>
