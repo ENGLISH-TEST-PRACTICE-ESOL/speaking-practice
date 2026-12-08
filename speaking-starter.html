@@ -263,8 +263,9 @@ ur:{title:"والدین کے لیے مدد",intro:"یہ WIDA ACCESS انگریز
 
 /* ---------- state ---------- */
 const $=id=>document.getElementById(id);
-const S={oneTry:true,skip:false,helpers:false,leoWords:false,rate:.85,name:'',lang:'en'};
+const S={oneTry:true,skip:false,helpers:false,leoWords:false,rate:.7,name:'',lang:'en'};
 try{Object.assign(S,JSON.parse(localStorage.getItem('spkHomeSet')||'{}'))}catch(e){}
+if(S.rv!==2){S.rate=.7;S.rv=2}
 const saveSet=()=>{try{localStorage.setItem('spkHomeSet',JSON.stringify(S))}catch(e){}};
 let IMGS={};try{IMGS=JSON.parse(localStorage.getItem('spkHomeImgs')||'{}')}catch(e){}
 const saveImgs=()=>{try{localStorage.setItem('spkHomeImgs',JSON.stringify(IMGS));return 'ok'}catch(e){return /quota/i.test(e&&e.name||'')?'full':'none'}};

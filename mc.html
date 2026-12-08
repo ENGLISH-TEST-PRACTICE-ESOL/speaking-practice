@@ -326,8 +326,8 @@ ur:{introL:"یہ WIDA ACCESS سننے (Listening) کے امتحان کی مشق 
 
 /* ---------- state ---------- */
 let ST={};try{ST=JSON.parse(localStorage.getItem('spkHomeSet')||'{}')}catch(e){}
-const S={name:'',lang:TX[ST.lang]?ST.lang:'en',rate:ST.rate||.85,skip:false};
-const saveSet=()=>{try{const o=JSON.parse(localStorage.getItem('spkHomeSet')||'{}');o.lang=S.lang;o.rate=S.rate;localStorage.setItem('spkHomeSet',JSON.stringify(o))}catch(e){}};
+const S={name:'',lang:TX[ST.lang]?ST.lang:'en',rate:(ST.rv===2&&ST.rate)||.7,skip:false};
+const saveSet=()=>{try{const o=JSON.parse(localStorage.getItem('spkHomeSet')||'{}');o.lang=S.lang;o.rate=S.rate;o.rv=2;localStorage.setItem('spkHomeSet',JSON.stringify(o))}catch(e){}};
 const SCREENS=[{k:'name'},{k:'intro'},{k:'big'},{k:'q',lesson:1,item:SET.lesson.q1,n:1},{k:'q',lesson:2,item:SET.lesson.q2,n:2},{k:'ready'},...SET.test.map((it,i)=>({k:'q',test:1,item:it,n:i+1})),{k:'done'}];
 const TESTS=SCREENS.filter(s=>s.test);
 let cur=0,runId=0,ans=new Map();
